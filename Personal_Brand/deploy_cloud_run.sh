@@ -130,6 +130,13 @@ SERVICE_URL=$(gcloud run services describe "${SERVICE_NAME}" \
     --region="${REGION}" \
     --format="value(status.url)")
 
+# Ensure Cloud Run knows its own PUBLIC_BASE_URL for signed Instagram Graph API media hosting
+gcloud run services update "${SERVICE_NAME}" \
+    --project="${GCP_PROJECT}" \
+    --region="${REGION}" \
+    --update-env-vars="PUBLIC_BASE_URL=${SERVICE_URL}" \
+    --quiet
+
 WEBHOOK_URL="${SERVICE_URL}/webhook/telegram"
 
 echo -e "\n${BOLD}${CYAN}[Configuring Webhook] Pointing Telegram to Cloud Run...${NC}"

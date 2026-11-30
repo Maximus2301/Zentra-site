@@ -165,9 +165,17 @@ Personal_Brand/
 - Security & multi-tenant suite passed (`verify_security_multitenant.py`, exit code `0`): `/health` PII removal, `403` admin guards, fail-closed webhook secret, license redemption/reuse block, multi-brand isolation, daily quota limit, cross-tenant IDOR blocking, and HTML escaping.
 
 ### ⏭️ Remaining Before Paid Pilot on Cloud Run
-- [ ] Replace ephemeral local SQLite + `tenants/` disk with persistent cloud backing (Supabase Postgres + GCS/S3) or host on a persistent VM.
-- [ ] Implement direct Instagram Graph API / LinkedIn publishers inside `Personal_Brand/publishers/`.
+- [x] Replace ephemeral local SQLite + `tenants/` disk with persistent cloud backing (GCS persistent cloud memory `core/cloud_memory.py`).
+- [x] Implement direct Instagram Graph API / LinkedIn publishers inside `Personal_Brand/publishers/`.
 - [ ] Rename `@Vyantecbot` via `@BotFather` and redeploy Cloud Run (`./Personal_Brand/deploy_cloud_run.sh`).
+
+### 🌐 Direct Social Publishers (`Personal_Brand/publishers/`, Nov 30, 2026)
+- **Multi-Tenant Credentials (`publishers/credentials.py`)**: Isolated per-brand `credentials.json` (`0600` permissions, GCS-synced) with strict tenant isolation (`allow_env_fallback=False` for subscriber tenants) and masked token summaries.
+- **Signed Media Hosting (`publishers/media_host.py`, `webhook_server.py`)**: Added HMAC-SHA256 time-limited `/media/signed` endpoint on Cloud Run (`PUBLIC_BASE_URL` auto-configured in `deploy_cloud_run.sh`) + optional GCS V4 signed URLs so Meta Graph API can ingest local rendered assets without making buckets public.
+- **Instagram Graph API v21.0 (`publishers/instagram_publisher.py`)**: Supports single images (`status`, `static`), 2–10 slide carousels (`CAROUSEL`), and 9:16 video Reels (`REELS` + `cover_url`), container status polling, permalink retrieval, and optional first/pinned comment dispatch.
+- **LinkedIn REST Posts API (`publishers/linkedin_publisher.py`)**: Direct binary uploads from local disk supporting single images, native swipeable PDF Document Carousels (`build_carousel_pdf_bytes` via Pillow) or multi-image posts, chunked Reel video uploads, and `/v2/userinfo` `author_urn` auto-discovery.
+- **HITL & CLI Integration (`hitl/onboarding_bot.py`, `main.py`, `publishers/dispatcher.py`)**: Added `/connect` bot command + diagnostics, post-approval `[📷 Publish Instagram]` / `[💼 Publish LinkedIn]` / `[🚀 Publish Both]` buttons, and CLI `--publish` / `--dry-run` flags.
+- **Verified**: `python -m unittest discover -s Personal_Brand/tests -v` — 10 tests passing.
 
 ### ☁️ Persistent Cloud Memory & Live Cloud Run Deployment (`v2.0.0`, Nov 25, 2026)
 - **GCS Persistent Memory (`core/cloud_memory.py`)**:

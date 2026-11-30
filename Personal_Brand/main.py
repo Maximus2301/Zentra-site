@@ -22,10 +22,11 @@ WORKSPACE_ROOT = PROJECT_ROOT.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from Personal_Brand.config.settings import get_brand_settings
+from Personal_Brand.config.settings import PROJECT_ROOT, get_brand_settings
 from Personal_Brand.core.pipeline import build_and_render_post
-from Personal_Brand.hitl.queue_manager import QueueManager, QueuedItem
+from Personal_Brand.hitl.queue_manager import PostStatus, QueueManager, QueuedItem
 from Personal_Brand.hitl.telegram_gate import TelegramHITLGate
+from Personal_Brand.publishers import publish_item
 
 
 def run_pipeline(
@@ -37,8 +38,10 @@ def run_pipeline(
     send_telegram: bool = True,
     wait_for_decision: bool = False,
     wait_timeout: int = 120,
+    publish_target: str = "none",
+    dry_run_publish: bool = False,
 ) -> QueuedItem:
-    """Executes the full persona-driven generation -> rendering -> critic -> HITL pipeline."""
+    """Executes the full persona-driven generation -> rendering -> critic -> HITL -> publish pipeline."""
     brand = get_brand_settings(brand_id)
     queue = QueueManager()
 
@@ -84,6 +87,28 @@ def run_pipeline(
     else:
         print("\n⏩ Telegram dispatch skipped (--no-telegram flag set).")
 
+    if publish_target and publish_target != "none":
+        refreshed = queue.get(item.id) or item
+        if wait_for_decision and refreshed.status != PostStatus.APPROVED:
+            print(f"\n⏸️ Publish skipped: post status is {refreshed.status.value} (not APPROVED).")
+        else:
+            brand_dir = (PROJECT_ROOT / brand_id) if brand_id else None
+            print(f"\n🌐 Publishing to '{publish_target}' (dry_run={dry_run_publish})...")
+            results = publish_item(
+                item=refreshed,
+                targets=publish_target,
+                brand_dir=brand_dir,
+                allow_env_fallback=True,
+                queue_manager=queue,
+                dry_run=dry_run_publish,
+            )
+            for res in results:
+                if res.status in ("published", "dry_run"):
+                    print(f"   ✔ [{res.platform}] {res.status} (id={res.post_id or 'n/a'} link={res.permalink or 'n/a'})")
+                else:
+                    print(f"   ⚠️ [{res.platform}] {res.status}: {res.error}")
+            item = queue.get(item.id) or refreshed
+
     print("\n✅ Pipeline complete!")
     return item
 
@@ -98,6 +123,14 @@ def main():
     parser.add_argument("--no-telegram", action="store_true", help="Skip sending to Telegram")
     parser.add_argument("--wait", action="store_true", help="Wait for mobile approval decision via Telegram")
     parser.add_argument("--timeout", type=int, default=120, help="Wait timeout in seconds")
+    parser.add_argument(
+        "--publish",
+        type=str,
+        default="none",
+        choices=["none", "instagram", "linkedin", "all"],
+        help="Optional direct social publishing target",
+    )
+    parser.add_argument("--dry-run", action="store_true", help="Validate publish payload without calling live social APIs")
 
     args = parser.parse_args()
 
@@ -110,6 +143,8 @@ def main():
         send_telegram=not args.no_telegram,
         wait_for_decision=args.wait,
         wait_timeout=args.timeout,
+        publish_target=args.publish,
+        dry_run_publish=args.dry_run,
     )
 
 

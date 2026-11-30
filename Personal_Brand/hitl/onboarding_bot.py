@@ -51,6 +51,16 @@ from ..core.pipeline import build_and_render_post
 from ..core.search_intel import optimize_instagram_bio
 from ..core.tenant_store import tenant_store
 from ..core.voice_processor import extract_voice_dna, transcribe_voice_note
+from ..publishers import (
+    InstagramCredentials,
+    InstagramPublisher,
+    LinkedInCredentials,
+    LinkedInPublisher,
+    load_brand_credentials,
+    mask_secret,
+    publish_item,
+    save_brand_credentials,
+)
 from .queue_manager import PostStatus, QueueManager, QueuedItem
 from .telegram_gate import format_review_card_text
 
@@ -81,7 +91,9 @@ logger = logging.getLogger("personal_brand.bot")
     EDIT_ACCENT,
     EDIT_CAPTION,
     ADD_BRAND,
-) = range(10, 21)
+    CONNECT_IG,
+    CONNECT_LI,
+) = range(10, 23)
 
 ASK_MODE = 30
 
@@ -245,8 +257,9 @@ def _get_edit_keyboard() -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton("🏷️ Switch Brand", callback_data="action:brands"),
-            InlineKeyboardButton("🚀 Content Roadmap", callback_data="action:overview"),
+            InlineKeyboardButton("🔗 Connect & Publish", callback_data="action:connect"),
         ],
+        [InlineKeyboardButton("🚀 Content Roadmap", callback_data="action:overview")],
     ]
     return InlineKeyboardMarkup(keyboard)
 
@@ -481,8 +494,9 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ],
             [
                 InlineKeyboardButton("🎨 Switch Theme", callback_data="action:theme"),
-                InlineKeyboardButton("📖 Help & Guide", callback_data="action:help"),
+                InlineKeyboardButton("🔗 Connect & Publish", callback_data="action:connect"),
             ],
+            [InlineKeyboardButton("📖 Help & Guide", callback_data="action:help")],
         ]
 
     await update.message.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
@@ -502,6 +516,7 @@ async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"• <b>/overview</b> (or <b>/ideas</b>) — Generate 4 customized angles (Status, Static, Carousel, Reel).\n"
         f"• <b>/profile</b> — View &amp; edit Persona DNA, Audience, Pillars &amp; Virality Goal.\n"
         f"• <b>/bio_seo</b> — Optimize Instagram Display Name &amp; Bio for search.\n"
+        f"• <b>/connect</b> — Connect Instagram Graph API &amp; LinkedIn for 1-tap publishing.\n"
         f"• <b>/theme</b> — Choose from 6 visual presets or custom accent hex.\n"
         f"• <b>/ask [question]</b> — Ask anything about this tool or Instagram growth.\n\n"
         f"<b>Create On-Demand:</b>\n"
@@ -517,6 +532,57 @@ async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton("⚙️ Run Setup", callback_data="action:start_setup"),
         ],
     ]
+    target = update.callback_query.message if update.callback_query else update.message
+    await target.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
+
+
+async def cmd_connect(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Shows per-brand Instagram & LinkedIn connection status and setup actions."""
+    if not await _require_active_subscriber(update):
+        return
+
+    uid, slug, _, brand_dir, _ = _tenant_ctx(update)
+    allow_env = tenant_store.is_admin(uid) and slug == "default"
+    creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+
+    ig_status = (
+        f"🟢 Connected (ID: <code>{html.escape(creds.instagram.business_account_id)}</code>"
+        + (f" • @{html.escape(creds.instagram.username)}" if creds.instagram.username else "")
+        + f" • Token: <code>{html.escape(mask_secret(creds.instagram.access_token))}</code>)"
+        if creds.instagram.is_configured
+        else "⚪ Not connected"
+    )
+    li_status = (
+        f"🟢 Connected (URN: <code>{html.escape(creds.linkedin.author_urn)}</code>"
+        + (f" • {html.escape(creds.linkedin.profile_name)}" if creds.linkedin.profile_name else "")
+        + f" • Token: <code>{html.escape(mask_secret(creds.linkedin.access_token))}</code>)"
+        if creds.linkedin.is_configured
+        else "⚪ Not connected"
+    )
+
+    text = (
+        f"🔗 <b>PUBLISHING CONNECTIONS</b> (<code>{html.escape(slug)}</code>)\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📷 <b>Instagram Graph API:</b>\n{ig_status}\n\n"
+        f"💼 <b>LinkedIn Posts API:</b>\n{li_status}\n\n"
+        f"<i>Credentials are isolated per brand workspace. Tap below to connect or test:</i>"
+    )
+    keyboard = [
+        [
+            InlineKeyboardButton("📷 Connect Instagram", callback_data="edit_start:connect_ig"),
+            InlineKeyboardButton("💼 Connect LinkedIn", callback_data="edit_start:connect_li"),
+        ],
+        [InlineKeyboardButton("🔍 Test Connections", callback_data="connect_test")],
+    ]
+    disc_row = []
+    if creds.instagram.is_configured:
+        disc_row.append(InlineKeyboardButton("🔌 Disconnect IG", callback_data="disconnect:instagram"))
+    if creds.linkedin.is_configured:
+        disc_row.append(InlineKeyboardButton("🔌 Disconnect LI", callback_data="disconnect:linkedin"))
+    if disc_row:
+        keyboard.append(disc_row)
+    keyboard.append([InlineKeyboardButton("👤 Back to Profile", callback_data="action:profile")])
+
     target = update.callback_query.message if update.callback_query else update.message
     await target.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
@@ -671,6 +737,57 @@ async def cmd_theme(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton("👤 Profile", callback_data="action:profile"),
         ],
     ]
+    target = update.callback_query.message if update.callback_query else update.message
+    await target.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
+
+
+async def cmd_connect(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Shows per-brand Instagram & LinkedIn connection status and setup actions."""
+    if not await _require_active_subscriber(update):
+        return
+
+    uid, slug, _, brand_dir, _ = _tenant_ctx(update)
+    allow_env = tenant_store.is_admin(uid) and slug == "default"
+    creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+
+    ig_status = (
+        f"🟢 Connected (ID: <code>{html.escape(creds.instagram.business_account_id)}</code>"
+        + (f" • @{html.escape(creds.instagram.username)}" if creds.instagram.username else "")
+        + f" • Token: <code>{html.escape(mask_secret(creds.instagram.access_token))}</code>)"
+        if creds.instagram.is_configured
+        else "⚪ Not connected"
+    )
+    li_status = (
+        f"🟢 Connected (URN: <code>{html.escape(creds.linkedin.author_urn)}</code>"
+        + (f" • {html.escape(creds.linkedin.profile_name)}" if creds.linkedin.profile_name else "")
+        + f" • Token: <code>{html.escape(mask_secret(creds.linkedin.access_token))}</code>)"
+        if creds.linkedin.is_configured
+        else "⚪ Not connected"
+    )
+
+    text = (
+        f"🔗 <b>PUBLISHING CONNECTIONS</b> (<code>{html.escape(slug)}</code>)\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📷 <b>Instagram Graph API:</b>\n{ig_status}\n\n"
+        f"💼 <b>LinkedIn Posts API:</b>\n{li_status}\n\n"
+        f"<i>Credentials are isolated per brand workspace. Tap below to connect or test:</i>"
+    )
+    keyboard = [
+        [
+            InlineKeyboardButton("📷 Connect Instagram", callback_data="edit_start:connect_ig"),
+            InlineKeyboardButton("💼 Connect LinkedIn", callback_data="edit_start:connect_li"),
+        ],
+        [InlineKeyboardButton("🔍 Test Connections", callback_data="connect_test")],
+    ]
+    disc_row = []
+    if creds.instagram.is_configured:
+        disc_row.append(InlineKeyboardButton("🔌 Disconnect IG", callback_data="disconnect:instagram"))
+    if creds.linkedin.is_configured:
+        disc_row.append(InlineKeyboardButton("🔌 Disconnect LI", callback_data="disconnect:linkedin"))
+    if disc_row:
+        keyboard.append(disc_row)
+    keyboard.append([InlineKeyboardButton("👤 Back to Profile", callback_data="action:profile")])
+
     target = update.callback_query.message if update.callback_query else update.message
     await target.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
 
@@ -968,6 +1085,18 @@ async def edit_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "socials": ("🌐 <b>Send updated Social Handles:</b>", EDIT_SOCIALS),
         "accent": ("🎨 <b>Send a custom hex accent color:</b>\n<i>Example: #EC4899 (or 'clear')</i>", EDIT_ACCENT),
         "add_brand": ("🏷️ <b>Add New Instagram Brand</b>\n<i>Format: Brand Name | @ig_handle</i>\n<i>Example: FitWithPriya | @fitwithpriya</i>", ADD_BRAND),
+        "connect_ig": (
+            "📷 <b>Connect Instagram Graph API</b>\n"
+            "<i>Send:</i> <code>IG_BUSINESS_ACCOUNT_ID | LONG_LIVED_ACCESS_TOKEN</code>\n"
+            "<i>Tip: Find your IG Business ID in Meta Business Suite / Graph Explorer.</i>",
+            CONNECT_IG,
+        ),
+        "connect_li": (
+            "💼 <b>Connect LinkedIn Posts API</b>\n"
+            "<i>Send:</i> <code>LINKEDIN_ACCESS_TOKEN</code>\n"
+            "<i>(Or</i> <code>LINKEDIN_ACCESS_TOKEN | urn:li:organization:...</code> <i>for a Company Page)</i>",
+            CONNECT_LI,
+        ),
     }
     if param in prompts:
         msg, state = prompts[param]
@@ -1181,6 +1310,86 @@ async def edit_handle_caption(update: Update, context: ContextTypes.DEFAULT_TYPE
     await update.message.reply_html(
         f"✅ <b>Caption Updated!</b>\n<blockquote>{html.escape(updated.caption[:600])}</blockquote>",
         reply_markup=InlineKeyboardMarkup(keyboard),
+    )
+    return ConversationHandler.END
+
+
+async def edit_handle_connect_ig(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid, slug, _, brand_dir, _ = _tenant_ctx(update)
+    raw = (update.message.text or "").strip()
+    if "|" not in raw:
+        await update.message.reply_html(
+            "⚠️ Please use format: <code>IG_BUSINESS_ACCOUNT_ID | ACCESS_TOKEN</code>\n(or /cancel)"
+        )
+        return CONNECT_IG
+
+    ig_id, token = [p.strip() for p in raw.split("|", 1)]
+    if not ig_id or not token:
+        await update.message.reply_html("⚠️ Both Account ID and Access Token are required.")
+        return CONNECT_IG
+
+    allow_env = tenant_store.is_admin(uid) and slug == "default"
+    creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+    ig_creds = InstagramCredentials(access_token=token, business_account_id=ig_id)
+    ok, info = InstagramPublisher(ig_creds).verify_credentials()
+    if ok:
+        ig_creds.username = str(info.get("username") or "")
+    creds.instagram = ig_creds
+    save_brand_credentials(creds, brand_dir=brand_dir)
+
+    status_note = (
+        f"🟢 Verified as <b>@{html.escape(ig_creds.username)}</b>!"
+        if ok and ig_creds.username
+        else ("🟢 Token verified!" if ok else f"⚠️ Saved, but verification returned: <code>{html.escape(str(info.get('error', ''))[:160])}</code>")
+    )
+    await update.message.reply_html(
+        f"📷 <b>Instagram Credentials Saved</b>\n"
+        f"• Business ID: <code>{html.escape(ig_id)}</code>\n"
+        f"• Token: <code>{html.escape(mask_secret(token))}</code>\n"
+        f"• Status: {status_note}",
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔗 Connections", callback_data="action:connect")]]),
+    )
+    return ConversationHandler.END
+
+
+async def edit_handle_connect_li(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid, slug, _, brand_dir, _ = _tenant_ctx(update)
+    raw = (update.message.text or "").strip()
+    if "|" in raw:
+        token, author_urn = [p.strip() for p in raw.split("|", 1)]
+    else:
+        token, author_urn = raw, ""
+
+    if not token:
+        await update.message.reply_html("⚠️ LinkedIn Access Token is required (or /cancel).")
+        return CONNECT_LI
+
+    li_creds = LinkedInCredentials(access_token=token, author_urn=author_urn)
+    pub = LinkedInPublisher(li_creds)
+    ok, info = pub.resolve_profile()
+    if ok and not author_urn and info.get("author_urn"):
+        li_creds.author_urn = str(info["author_urn"])
+    if ok and info.get("name"):
+        li_creds.profile_name = str(info["name"])
+
+    if not li_creds.author_urn:
+        await update.message.reply_html(
+            "⚠️ Could not auto-detect your LinkedIn Author URN from that token.\n"
+            "Send: <code>ACCESS_TOKEN | urn:li:person:YOUR_ID</code> (or <code>urn:li:organization:ORG_ID</code>)."
+        )
+        return CONNECT_LI
+
+    allow_env = tenant_store.is_admin(uid) and slug == "default"
+    creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+    creds.linkedin = li_creds
+    save_brand_credentials(creds, brand_dir=brand_dir)
+
+    await update.message.reply_html(
+        f"💼 <b>LinkedIn Credentials Saved</b>\n"
+        f"• Author URN: <code>{html.escape(li_creds.author_urn)}</code>\n"
+        f"• Profile: {html.escape(li_creds.profile_name or 'Connected')}\n"
+        f"• Token: <code>{html.escape(mask_secret(token))}</code>",
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🔗 Connections", callback_data="action:connect")]]),
     )
     return ConversationHandler.END
 
@@ -1413,8 +1622,43 @@ async def handle_callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await cmd_bio_seo(update, context)
     elif data == "action:brands":
         await cmd_brands(update, context)
+    elif data == "action:connect":
+        await cmd_connect(update, context)
     elif data == "action:help":
         await cmd_help(update, context)
+
+    elif data == "connect_test":
+        allow_env = tenant_store.is_admin(uid) and slug == "default"
+        creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+        lines = [f"🔍 <b>CONNECTION DIAGNOSTICS</b> (<code>{html.escape(slug)}</code>)\n━━━━━━━━━━━━━━━━━━━━"]
+        if creds.instagram.is_configured:
+            ok, info = InstagramPublisher(creds.instagram).verify_credentials()
+            lines.append(
+                f"📷 <b>Instagram:</b> {'🟢 OK (@' + html.escape(str(info.get('username') or creds.instagram.username or 'verified')) + ')' if ok else '🔴 ' + html.escape(str(info.get('error', 'Error'))[:140])}"
+            )
+        else:
+            lines.append("📷 <b>Instagram:</b> ⚪ Not configured")
+
+        if creds.linkedin.is_configured:
+            ok, info = LinkedInPublisher(creds.linkedin).verify_credentials()
+            lines.append(
+                f"💼 <b>LinkedIn:</b> {'🟢 OK (' + html.escape(str(info.get('name') or creds.linkedin.author_urn)) + ')' if ok else '🔴 ' + html.escape(str(info.get('error', 'Error'))[:140])}"
+            )
+        else:
+            lines.append("💼 <b>LinkedIn:</b> ⚪ Not configured")
+        await query.message.reply_html("\n".join(lines))
+
+    elif data.startswith("disconnect:"):
+        platform = data.split(":", 1)[1]
+        allow_env = tenant_store.is_admin(uid) and slug == "default"
+        creds = load_brand_credentials(brand_dir=brand_dir, allow_env_fallback=allow_env)
+        if platform == "instagram":
+            creds.instagram = InstagramCredentials()
+        elif platform == "linkedin":
+            creds.linkedin = LinkedInCredentials()
+        save_brand_credentials(creds, brand_dir=brand_dir)
+        await query.message.reply_html(f"🔌 Disconnected <b>{html.escape(platform.capitalize())}</b> for <code>{html.escape(slug)}</code>.")
+        await cmd_connect(update, context)
 
     elif data.startswith("switch_brand:"):
         target_slug = data.split(":", 1)[1]
@@ -1550,10 +1794,53 @@ async def handle_callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_html("⚠️ Post not found in your active brand workspace.")
             return
         qm.update_status(item_id, PostStatus.APPROVED)
+        pub_kb = InlineKeyboardMarkup([
+            [
+                InlineKeyboardButton("📷 Publish Instagram", callback_data=f"publish:instagram:{item_id}"),
+                InlineKeyboardButton("💼 Publish LinkedIn", callback_data=f"publish:linkedin:{item_id}"),
+            ],
+            [
+                InlineKeyboardButton("🚀 Publish Both", callback_data=f"publish:all:{item_id}"),
+                InlineKeyboardButton("🔗 Connections", callback_data="action:connect"),
+            ],
+        ])
         await query.edit_message_text(
-            f"{html.escape(query.message.text or '')}\n\n✅ <b>APPROVED &amp; QUEUED</b> 🟢",
+            f"{html.escape(query.message.text or '')}\n\n✅ <b>APPROVED &amp; QUEUED</b> 🟢\n<i>Tap below to publish live:</i>",
             parse_mode="HTML",
+            reply_markup=pub_kb,
         )
+
+    elif data.startswith("publish:"):
+        _, target_platform, item_id = data.split(":", 2)
+        item = qm.get(item_id)
+        if not item:
+            await query.message.reply_html("⚠️ Post not found in your active brand workspace.")
+            return
+        allow_env = tenant_store.is_admin(uid) and slug == "default"
+        status_msg = await query.message.reply_html(
+            f"🚀 <i>Publishing to <b>{html.escape(target_platform.upper())}</b>...</i>"
+        )
+        results = publish_item(
+            item=item,
+            targets=target_platform,
+            brand_dir=brand_dir,
+            allow_env_fallback=allow_env,
+            queue_manager=qm,
+        )
+        lines = ["🌐 <b>PUBLISHING REPORT</b>\n━━━━━━━━━━━━━━━━━━━━"]
+        for res in results:
+            if res.status == "published":
+                link_part = f"\n   🔗 {html.escape(res.permalink)}" if res.permalink else ""
+                lines.append(
+                    f"✅ <b>{html.escape(res.platform.capitalize())}:</b> Published (<code>{html.escape(res.post_id or 'ok')}</code>){link_part}"
+                )
+            else:
+                lines.append(
+                    f"⚠️ <b>{html.escape(res.platform.capitalize())}:</b> {html.escape(res.error or res.status)}"
+                )
+        if any(r.status != "published" for r in results):
+            lines.append("\n<i>Tip: Use /connect to configure or verify your platform credentials.</i>")
+        await status_msg.edit_text("\n".join(lines), parse_mode="HTML")
 
     elif data.startswith("reject:"):
         item_id = data.split(":", 1)[1]
@@ -1614,6 +1901,7 @@ async def post_init_setup(app):
         BotCommand("overview", "🎯 4-format viral content roadmap"),
         BotCommand("profile", "👤 View & edit active Brand Persona"),
         BotCommand("bio_seo", "🔍 Optimize Instagram Display Name & Bio SEO"),
+        BotCommand("connect", "🔗 Connect Instagram & LinkedIn for publishing"),
         BotCommand("theme", "🎨 Switch visual theme (6 presets + accent)"),
         BotCommand("ask", "💬 Ask AI advisor about tool or brand strategy"),
         BotCommand("register", "🆔 Register User ID for pilot access"),
@@ -1668,6 +1956,8 @@ def create_bot_app():
             EDIT_ACCENT: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_handle_accent)],
             EDIT_CAPTION: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_handle_caption)],
             ADD_BRAND: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_handle_add_brand)],
+            CONNECT_IG: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_handle_connect_ig)],
+            CONNECT_LI: [MessageHandler(filters.TEXT & ~filters.COMMAND, edit_handle_connect_li)],
         },
         fallbacks=[CommandHandler("cancel", onboarding_cancel)],
         per_message=False,
@@ -1706,6 +1996,7 @@ def create_bot_app():
     app.add_handler(CommandHandler("overview", cmd_overview))
     app.add_handler(CommandHandler("ideas", cmd_overview))
     app.add_handler(CommandHandler("bio_seo", cmd_bio_seo))
+    app.add_handler(CommandHandler("connect", cmd_connect))
     app.add_handler(CommandHandler("theme", cmd_theme))
     app.add_handler(CallbackQueryHandler(handle_callbacks))
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, handle_freeform_thought))

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import FileResponse
 import requests
 from telegram import Update
 
@@ -25,6 +26,7 @@ if str(ROOT) not in sys.path:
 from Personal_Brand.config.settings import TELEGRAM_BOT_TOKEN
 from Personal_Brand.core import cloud_memory
 from Personal_Brand.hitl.onboarding_bot import create_bot_app
+from Personal_Brand.publishers.media_host import verify_signed_media_request
 
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger("personal_brand.webhook_server")
@@ -113,6 +115,19 @@ async def telegram_webhook(
 
     await ptb_app.process_update(update)
     return {"status": "ok"}
+
+
+@app.get("/media/signed")
+async def serve_signed_media(
+    path: str = Query(..., description="Relative media path inside output or tenant output"),
+    exp: int = Query(..., description="Unix expiry timestamp"),
+    sig: str = Query(..., description="HMAC-SHA256 hex signature"),
+):
+    """Serves HMAC-signed, time-limited generated media files for Meta Graph API ingestion."""
+    resolved = verify_signed_media_request(path, exp, sig)
+    if resolved is None:
+        raise HTTPException(status_code=403, detail="Invalid or expired signed media URL.")
+    return FileResponse(path=str(resolved))
 
 
 @app.post("/api/set-webhook")
