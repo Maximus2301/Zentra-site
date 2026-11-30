@@ -11,7 +11,7 @@ export const PatientEducation: React.FC<PatientEducationProps> = ({ onOpenVideo 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [bilingualMode, setBilingualMode] = useState<'both' | 'hinglish' | 'english'>('both');
 
-  const categories = ['All', 'Cataract', 'Retina & Diabetes', 'Pediatric & Myopia', 'Dry Eye & Lifestyle'];
+  const categories = ['All', 'Cataract', 'Retina & Diabetes', 'Refraction & Glasses', 'Dry Eye & Lifestyle'];
 
   const filteredFaqs = selectedCategory === 'All'
     ? DOCTOR_CONFIG.faqs

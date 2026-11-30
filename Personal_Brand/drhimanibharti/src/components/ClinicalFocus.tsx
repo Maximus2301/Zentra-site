@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DOCTOR_CONFIG, ClinicalFocusArea } from '../config/doctorConfig';
-import { Eye, HeartPulse, ShieldCheck, Users, Sparkles, Stethoscope, ChevronRight, Check } from 'lucide-react';
+import { Eye, HeartPulse, ShieldCheck, Glasses, Sparkles, Stethoscope, ChevronRight, Check } from 'lucide-react';
 
 export const ClinicalFocus: React.FC = () => {
   const [activeArea, setActiveArea] = useState<string | null>(null);
@@ -15,8 +15,8 @@ export const ClinicalFocus: React.FC = () => {
         return <HeartPulse className={iconClass} />;
       case 'ShieldCheck':
         return <ShieldCheck className={iconClass} />;
-      case 'Users':
-        return <Users className={iconClass} />;
+      case 'Glasses':
+        return <Glasses className={iconClass} />;
       case 'Sparkles':
         return <Sparkles className={iconClass} />;
       case 'Stethoscope':

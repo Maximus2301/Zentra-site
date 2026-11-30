@@ -44,7 +44,7 @@ export interface EducationalFAQ {
   question: string;
   englishAnswer: string;
   hinglishSummary: string;
-  category: 'Cataract' | 'Retina & Diabetes' | 'Pediatric & Myopia' | 'Dry Eye & Lifestyle';
+  category: 'Cataract' | 'Retina & Diabetes' | 'Refraction & Glasses' | 'Dry Eye & Lifestyle';
 }
 
 export interface EducationalVideo {
@@ -150,17 +150,17 @@ export const DOCTOR_CONFIG = {
       keyInsight: "Often called the silent thief of sight; proactive IOP monitoring helps prevent irreversible optic nerve damage.",
     },
     {
-      id: "pediatric-myopia",
-      title: "Pediatric Eye Care & Myopia Control",
-      iconName: "Users",
-      shortSummary: "Vision screening for school-age children, refractive error correction, and evidence-based myopia progression guidance.",
+      id: "refraction-glasses",
+      title: "Refraction & Prescription Glasses Check",
+      iconName: "Glasses",
+      shortSummary: "Precision subjective and objective refraction to determine accurate spectacle power for distance, reading, and astigmatism.",
       clinicalDetails: [
-        "Child-friendly visual acuity assessment and cycloplegic refraction",
-        "Guidance on outdoor daylight exposure (90–120 mins/day) to slow axial elongation",
-        "20-20-20 screen ergonomics coaching for children and parents",
-        "Monitoring progressive nearsightedness at regular 6-month intervals",
+        "Auto-refractometry and streak retinoscopy for objective baseline measurement",
+        "Subjective refraction and duochrome refinement for comfortable visual clarity",
+        "Near-addition (presbyopia) and cylindrical (astigmatism) prescription verification",
+        "Assessment of existing glasses accuracy, lens power mismatch, and eye-strain triggers",
       ],
-      keyInsight: "Early identification of refractive errors prevents amblyopia (lazy eye) and fosters comfortable classroom learning.",
+      keyInsight: "An accurate spectacle prescription relieves eye fatigue and headaches while ensuring comfortable clarity for reading, work, and driving.",
     },
     {
       id: "dry-eye-cvs",
@@ -236,7 +236,7 @@ export const DOCTOR_CONFIG = {
       },
       {
         label: "Clinical Focus",
-        value: "Cataract Evaluation & IOL Counseling, Diabetic Retinopathy Screening, Glaucoma Care, Pediatric Myopia & Dry Eye Management",
+        value: "Cataract Evaluation & IOL Counseling, Diabetic Retinopathy Screening, Glaucoma Care, Refraction & Prescription Glasses Check & Dry Eye Management",
       },
       {
         label: "Professional Memberships",
@@ -295,10 +295,10 @@ export const DOCTOR_CONFIG = {
     },
     {
       id: 5,
-      category: "Pediatric & Myopia",
-      question: "How can parents help slow down increasing glasses power (myopia) in children?",
-      englishAnswer: "Rising nearsightedness (myopia) in school-age children is linked to prolonged near-screen work and reduced outdoor time. Encouraging at least 90–120 minutes of daily outdoor daylight play, following the 20-20-20 screen break rule, maintaining proper reading distance, and scheduling 6-monthly eye exams help monitor and manage myopia progression.",
-      hinglishSummary: "Bachon mein badhte chashme ke number ko control karne ke liye roz kam se kam 1.5–2 ghante bahar din ki roshni mein khelna, mobile/screen se har 20 minute mein break lena, aur har 6 mahine mein eye checkup karana bahut zaroori hai.",
+      category: "Refraction & Glasses",
+      question: "How often should I get my vision tested and prescription glasses checked?",
+      englishAnswer: "Adults with stable vision should undergo a comprehensive eye examination and refraction check every 1 to 2 years, or sooner if they notice blurred distance or near vision, squinting, eye strain, or frequent headaches. After age 40, periodic near-vision evaluations help keep reading prescriptions comfortable and accurate while also screening for underlying lens or retinal changes.",
+      hinglishSummary: "Aam taur par har 1 se 2 saal mein nazar aur chashme ke number ki jaanch karani chahiye. Agar padhne mein dhundhlapan, sir dard, ya aankhon mein thakan mehsoos ho—khaaskar 40 saal ki umra ke baad—toh refraction aur glass power check karana zaroori hota hai.",
     },
     {
       id: 6,
@@ -332,11 +332,11 @@ export const DOCTOR_CONFIG = {
     {
       id: "vid-screen-strain",
       title: "Screen Strain & Dry Eyes: The 20-20-20 Protocol",
-      description: "Practical steps to relieve digital eye strain, improve blink rates, and protect children from rapid myopia progression.",
+      description: "Practical steps to relieve digital eye strain, improve blink rates, and maintain comfortable spectacle ergonomics.",
       thumbnailPlaceholder: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80",
       duration: "4:45",
       youtubeUrl: "https://www.youtube.com/@drhimanijbharti",
-      tags: ["Digital Health", "Myopia Control", "Pediatric"],
+      tags: ["Digital Health", "Refraction", "Eye Comfort"],
     },
   ] as EducationalVideo[],
 
