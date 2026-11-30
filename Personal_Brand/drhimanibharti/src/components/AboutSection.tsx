@@ -34,9 +34,9 @@ export const AboutSection: React.FC = () => {
 
             {/* Clinical Philosophy Triad */}
             <div className="mt-8 pt-6 border-t border-slate-200">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-navy-900 mb-4">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-navy-900 mb-4">
                 Core Consultation Values:
-              </h4>
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {DOCTOR_CONFIG.about.clinicalPhilosophy.map((item, idx) => (
                   <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-1.5">

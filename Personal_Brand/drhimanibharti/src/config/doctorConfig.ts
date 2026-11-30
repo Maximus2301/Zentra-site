@@ -94,7 +94,7 @@ export const DOCTOR_CONFIG = {
     instagramProfile: "https://www.instagram.com/drhimanibharti",
     instagramHandle: "@drhimanibharti",
     linkedinProfile: "https://www.linkedin.com/in/drhimanijbharti",
-    googleBusinessProfile: "https://maps.google.com/?q=Shri+Gurudev+Netra+Chikitsalaya+Devguradia+Indore+452016",
+    googleBusinessProfile: "https://share.google/Adu9S76dVK0sVItv0",
   },
 
   // 4. Hero Section Copy
@@ -211,7 +211,7 @@ export const DOCTOR_CONFIG = {
       phoneDesk: "+918448426233",
       phoneDeskDisplay: "+91 84484 26233",
       whatsappDesk: "918448426233",
-      googleMapsUrl: "https://maps.google.com/?q=Shri+Gurudev+Netra+Chikitsalaya+Devguradia+Indore+452016",
+      googleMapsUrl: "https://share.google/Adu9S76dVK0sVItv0",
       note: "Prior appointment recommended for dilated retinal examinations and cataract biometry evaluations.",
     },
   ] as ClinicLocation[],

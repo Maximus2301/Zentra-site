@@ -22,9 +22,9 @@ export const ReferringPhysicians: React.FC = () => {
               <span>Physician & Optometrist Liaison</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {referringPhysicians.heading}
-            </h3>
+            </h2>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
               {referringPhysicians.description}
