@@ -96,9 +96,9 @@ Do NOT collapse the brand to a single product. Always maintain the multi-product
 
 ## Dr. Himani J Bharti — Clinical Authority Website & Personal Brand OS
 - **Source Directory**: `Personal_Brand/drhimanibharti/`
-- **Live Hosted URL**: `https://zentraai.in/drhimanibharti/` (statically deployed at `drhimanibharti/` in repo root, unlinked from Zantra content)
-- **Custom Domain Config**: `https://drhimanibharti.com`
-- **Entity**: Dr. Himani J Bharti (Ophthalmologist, Indore, MP)
+- **Dedicated Hosting Repo**: `https://github.com/Maximus2301/drhimanijbharti` (GitHub Pages root `/`, `CNAME` = `drhimanijbharti.in`)
+- **Primary Domain**: `https://drhimanijbharti.in/` (previous path `https://zentraai.in/drhimanibharti/` redirects here)
+- **Entity**: Dr. Himani J Bharti (Ophthalmologist, MP Medical Council Reg. No. `MP-14694`, Shri Gurudev Netra Chikitsalaya, Devguradia, Indore, MP)
 - **Architecture**:
   - React 18 + Vite 6 + TypeScript + Tailwind CSS Single-Page Application.
   - Centralized single-source-of-truth configuration: `src/config/doctorConfig.ts`.

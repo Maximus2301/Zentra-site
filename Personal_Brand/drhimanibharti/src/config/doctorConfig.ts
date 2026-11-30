@@ -75,7 +75,7 @@ export const DOCTOR_CONFIG = {
 
   // 2. Direct Communication & Appointment Desks
   communication: {
-    officialWebsite: "https://zentraai.in/drhimanibharti/",
+    officialWebsite: "https://drhimanijbharti.in",
     primaryPhone: "+918448426233",
     primaryPhoneDisplay: "+91 84484 26233",
     whatsappDeskNumber: "918448426233",
