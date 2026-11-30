@@ -81,7 +81,8 @@ class TestZeroJargonOnboarding(unittest.TestCase):
                 upd_start.message.reply_html.assert_awaited_once()
                 markup = upd_start.message.reply_html.call_args.kwargs["reply_markup"]
                 callbacks = [btn.callback_data for row in markup.inline_keyboard for btn in row]
-                self.assertIn("access:request", callbacks)
+                self.assertIn("access:trial", callbacks)
+                self.assertIn("action:plan_public", callbacks)
                 self.assertIn("access:enter_key", callbacks)
 
                 # 1-tap request registers user without typing /register <id>

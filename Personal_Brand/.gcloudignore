@@ -1,6 +1,8 @@
 *
 !Personal_Brand/
 !Personal_Brand/**
+!brandcraft/
+!brandcraft/index.html
 Personal_Brand/output/
 Personal_Brand/data/
 Personal_Brand/tenants/

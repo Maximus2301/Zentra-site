@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+import os
 import time
 import uuid
 from pathlib import Path
@@ -26,6 +27,7 @@ from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     InputMediaPhoto,
+    LabeledPrice,
     Update,
 )
 from telegram.ext import (
@@ -35,6 +37,7 @@ from telegram.ext import (
     ContextTypes,
     ConversationHandler,
     MessageHandler,
+    PreCheckoutQueryHandler,
     filters,
 )
 
@@ -50,7 +53,7 @@ from ..core.ideator import generate_content_overview, load_angle_from_cache
 from ..core.llm_client import LLMNotConfiguredError, call_structured_llm
 from ..core.pipeline import build_and_render_post
 from ..core.search_intel import optimize_instagram_bio
-from ..core.tenant_store import tenant_store
+from ..core.tenant_store import PLAN_CATALOG, get_plan_spec, tenant_store
 from ..core.voice_processor import extract_voice_dna, transcribe_voice_note
 from ..publishers import (
     InstagramCredentials,
@@ -215,9 +218,12 @@ async def _require_active_subscriber(update: Update) -> bool:
     elif status in ("suspended", "expired"):
         msg = (
             f"🔒 <b>Plan {html.escape(status.title())}</b>\n"
-            f"Tap below to enter a renewal code and reactivate your studio:"
+            f"Renew instantly with Telegram Stars or enter a license code:"
         )
-        kb = [[InlineKeyboardButton("🔑 Enter Renewal Code", callback_data="access:enter_key")]]
+        kb = [
+            [InlineKeyboardButton("⭐ Subscribe / Renew with Stars", callback_data="action:plan_public")],
+            [InlineKeyboardButton("🔑 Enter Renewal Code", callback_data="access:enter_key")],
+        ]
     else:
         msg = (
             f"👋 <b>Welcome to BrandCraft AI!</b>\n"
@@ -228,7 +234,8 @@ async def _require_active_subscriber(update: Update) -> bool:
             f"👇 <b>Tap a button below to start:</b>"
         )
         kb = [
-            [InlineKeyboardButton("🙋 Request Free Access (1-Tap)", callback_data="access:request")],
+            [InlineKeyboardButton("🎁 Start 7-Day Free Trial (Instant)", callback_data="access:trial")],
+            [InlineKeyboardButton("⭐ Subscribe Now (Telegram Stars)", callback_data="action:plan_public")],
             [InlineKeyboardButton("🔑 I Have an Invite Code", callback_data="access:enter_key")],
             [InlineKeyboardButton("❓ How It Works (10s)", callback_data="access:how")],
         ]
@@ -243,7 +250,10 @@ async def _consume_quota_or_notify(update: Update, message) -> bool:
     if not ok:
         await message.reply_html(
             f"⏱️ <b>Daily Quota Reached ({used}/{limit} posts today)</b>\n"
-            f"Your quota resets automatically at 00:00 UTC."
+            f"Your quota resets automatically at 00:00 UTC — or upgrade anytime for higher daily limits:",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("⭐ Upgrade Plan", callback_data="action:plan")]
+            ]),
         )
         return False
     return True
@@ -500,24 +510,130 @@ async def cmd_activate(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_gen_key(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Admin-only command to mint single-use pilot activation keys."""
+    """Admin-only command to mint single-use tiered activation keys (`/gen_key [plan] [days]`)."""
     uid = _get_uid(update)
     if not tenant_store.is_admin(uid):
         await update.message.reply_html("🔒 Admin access only.")
         return
 
-    days = 30
-    if getattr(context, "args", None):
-        try:
-            days = max(1, min(365, int(context.args[0])))
-        except ValueError:
-            pass
+    plan = "pro"
+    days: Optional[int] = None
+    for arg in (getattr(context, "args", None) or []):
+        low = arg.strip().lower()
+        if low in PLAN_CATALOG:
+            plan = low
+        else:
+            try:
+                days = max(1, min(365, int(low)))
+            except ValueError:
+                pass
 
-    code = tenant_store.generate_license_key(created_by=uid, duration_days=days)
+    spec = get_plan_spec(plan)
+    resolved_days = days if days is not None else int(spec["duration_days"])
+    code = tenant_store.generate_license_key(created_by=uid, plan=plan, duration_days=resolved_days)
+    bot_user = os.getenv("TELEGRAM_BOT_USERNAME", "BrandCraftAIBot").lstrip("@")
+    deep_link = f"https://t.me/{bot_user}?start={code}"
     await update.message.reply_html(
-        f"🎟️ <b>New Pilot Activation Key ({days} days)</b>\n"
-        f"<code>{code}</code>\n\n"
-        f"Share with your subscriber to run:\n<code>/activate {code}</code>"
+        f"🎟️ <b>New {html.escape(spec['label'])} Key ({resolved_days} days)</b>\n"
+        f"• Limits: {spec['max_brands']} brand(s), {spec['daily_limit']} posts/day\n"
+        f"• Code: <code>{code}</code>\n\n"
+        f"<b>1-Tap Activate Link:</b>\n{html.escape(deep_link)}\n"
+        f"<i>Or run:</i> <code>/activate {code}</code>"
+    )
+
+
+async def _send_stars_invoice(chat_id: str | int, tier: str, bot) -> None:
+    """Dispatches a Telegram Stars (`XTR`) invoice for a 30-day subscription tier."""
+    clean_tier = (tier or "creator").strip().lower()
+    if clean_tier not in ("creator", "pro", "agency"):
+        clean_tier = "creator"
+    spec = get_plan_spec(clean_tier)
+    stars = int(spec["stars"])
+    await bot.send_invoice(
+        chat_id=chat_id,
+        title=f"BrandCraft AI — {spec['label']} (30 Days)",
+        description=(
+            f"Unlock {spec['max_brands']} brand(s), {spec['daily_limit']} AI posts/day "
+            f"(Carousels, Reels, Static & Status Cards) + Instagram & LinkedIn auto-publishing."
+        ),
+        payload=f"sub:{clean_tier}:{chat_id}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(f"{spec['label']} Monthly Access", stars)],
+    )
+
+
+async def cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Displays subscription status, remaining daily quota, and Telegram Stars / Web upgrade options."""
+    uid = _get_uid(update)
+    q = tenant_store.get_quota_status(uid)
+    target = update.callback_query.message if update.callback_query else update.message
+    days_text = f"{q['days_left']} day(s) left" if q["days_left"] is not None else "No expiry"
+
+    text = (
+        f"💎 <b>YOUR PLAN &amp; LIMITS</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"• <b>Plan:</b> {html.escape(str(q['label']))} (<code>{html.escape(str(q['status']))}</code>)\n"
+        f"• <b>Posts Today:</b> {q['daily_used']} / {q['daily_limit']} (<i>{q['remaining_today']} left</i>)\n"
+        f"• <b>Brands:</b> {q['brands_used']} / {q['max_brands']}\n"
+        f"• <b>Validity:</b> {html.escape(days_text)}\n\n"
+        f"<b>Upgrade anytime (30 days):</b>\n"
+        f"• <b>Creator</b> — 1 brand, 5 posts/day (⭐ 850 Stars or ₹499 / $12)\n"
+        f"• <b>Pro</b> — 3 brands, 15 posts/day (⭐ 1,699 Stars or ₹1,299 / $24)\n"
+        f"• <b>Agency</b> — 10 brands, 40 posts/day (⭐ 3,999 Stars or ₹3,999 / $59)"
+    )
+    kb = [
+        [InlineKeyboardButton("⭐ Subscribe Creator — 850 Stars", callback_data="buy_stars:creator")],
+        [InlineKeyboardButton("⭐ Subscribe Pro — 1,699 Stars", callback_data="buy_stars:pro")],
+        [InlineKeyboardButton("⭐ Subscribe Agency — 3,999 Stars", callback_data="buy_stars:agency")],
+        [InlineKeyboardButton("🌐 Web Checkout (UPI / Card)", url="https://zentraai.in/brandcraft/#pricing")],
+        [InlineKeyboardButton("🔑 Enter License Key", callback_data="access:enter_key")],
+    ]
+    await target.reply_html(text, reply_markup=InlineKeyboardMarkup(kb))
+
+
+async def handle_pre_checkout(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Validates Telegram Stars checkout payload before Stars are deducted."""
+    query = update.pre_checkout_query
+    payload = (query.invoice_payload or "").strip()
+    parts = payload.split(":")
+    if len(parts) == 3 and parts[0] == "sub" and parts[1] in ("creator", "pro", "agency"):
+        await query.answer(ok=True)
+    else:
+        await query.answer(ok=False, error_message="Invalid subscription plan payload.")
+
+
+async def handle_successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Activates or extends the subscriber's paid tier immediately after Telegram Stars payment."""
+    sp = update.message.successful_payment
+    uid = _get_uid(update)
+    payload = (sp.invoice_payload or "").strip()
+    parts = payload.split(":")
+    tier = parts[1] if len(parts) >= 2 and parts[1] in ("creator", "pro", "agency") else "creator"
+    spec = get_plan_spec(tier)
+
+    tenant_store.approve_user(
+        uid,
+        plan=tier,
+        max_brands=spec["max_brands"],
+        daily_limit=spec["daily_limit"],
+        duration_days=spec["duration_days"],
+    )
+    _, _, brand_settings, _, _ = _tenant_ctx(update)
+    if brand_settings.is_configured:
+        kb = [[InlineKeyboardButton("✨ Make a New Post", callback_data="action:overview")]]
+        next_line = "Your studio is unlocked — send any thought or voice note anytime!"
+    else:
+        kb = [[InlineKeyboardButton("🚀 Start 45-Second Setup", callback_data="action:start_setup")]]
+        next_line = "Tap below for your quick 45-second setup!"
+
+    await update.message.reply_html(
+        f"🎉 <b>Payment Confirmed! Welcome to {html.escape(spec['label'])}!</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"• <b>Brands:</b> Up to {spec['max_brands']}\n"
+        f"• <b>Daily Limit:</b> {spec['daily_limit']} posts/day (30 days)\n\n"
+        f"{next_line}",
+        reply_markup=InlineKeyboardMarkup(kb),
     )
 
 
@@ -560,6 +676,43 @@ async def cmd_brands(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ── Core Commands ─────────────────────────────────────────────────────────────
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = _get_uid(update)
+    tg_user = update.effective_user.username if update.effective_user else ""
+    start_arg = (context.args[0].strip() if getattr(context, "args", None) else "")
+
+    if start_arg:
+        low_arg = start_arg.lower()
+        if low_arg == "trial":
+            ok, msg = tenant_store.start_free_trial(uid, telegram_username=tg_user or "")
+            if ok:
+                await update.message.reply_html(
+                    f"🎁 <b>{html.escape(msg)}</b>\n\nTap below for your <b>45-second setup</b>:",
+                    reply_markup=InlineKeyboardMarkup([
+                        [InlineKeyboardButton("🚀 Start 45-Second Setup", callback_data="action:start_setup")]
+                    ]),
+                )
+                return
+            await update.message.reply_html(f"ℹ️ {html.escape(msg)}")
+            await cmd_plan(update, context)
+            return
+
+        if low_arg in ("plan_creator", "plan_pro", "plan_agency"):
+            tier = low_arg.split("_", 1)[1]
+            await _send_stars_invoice(uid, tier, context.bot)
+            return
+
+        if "-" in start_arg:
+            ok, msg = tenant_store.redeem_license_key(start_arg, uid, telegram_username=tg_user or "")
+            if ok:
+                await update.message.reply_html(
+                    f"🎉 <b>You're In!</b>\n{html.escape(msg)}\n\nTap below for your quick <b>45-second setup</b>:",
+                    reply_markup=InlineKeyboardMarkup([
+                        [InlineKeyboardButton("🚀 Start 45-Second Setup", callback_data="action:start_setup")]
+                    ]),
+                )
+                return
+            await update.message.reply_html(f"❌ {html.escape(msg)}")
+
     if not await _require_active_subscriber(update):
         return
 
@@ -577,9 +730,10 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         keyboard = [
             [InlineKeyboardButton("🚀 Start 45-Second Setup", callback_data="action:start_setup")],
             [
+                InlineKeyboardButton("💎 Plan & Limits", callback_data="action:plan"),
                 InlineKeyboardButton("💬 Ask a Question", callback_data="action:ask"),
-                InlineKeyboardButton("📖 How It Works", callback_data="action:help"),
             ],
+            [InlineKeyboardButton("📖 How It Works", callback_data="action:help")],
         ]
     else:
         genre = brand_settings.creator.get("genre") or "General"
@@ -606,7 +760,10 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 InlineKeyboardButton("🎨 Switch Theme", callback_data="action:theme"),
                 InlineKeyboardButton("🔗 Connect & Publish", callback_data="action:connect"),
             ],
-            [InlineKeyboardButton("📖 Help & Guide", callback_data="action:help")],
+            [
+                InlineKeyboardButton("💎 Plan & Limits", callback_data="action:plan"),
+                InlineKeyboardButton("📖 Help & Guide", callback_data="action:help"),
+            ],
         ]
 
     await update.message.reply_html(text, reply_markup=InlineKeyboardMarkup(keyboard))
@@ -617,18 +774,19 @@ async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = (
-        f"📖 <b>PERSONAL BRAND ENGINE — COMMAND GUIDE</b>\n"
+        f"📖 <b>BRANDCRAFT AI — COMMAND GUIDE</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n\n"
         f"<b>Core Commands:</b>\n"
         f"• <b>/start</b> — Home dashboard &amp; active brand status.\n"
-        f"• <b>/brands</b> — Create &amp; switch between multiple Instagram brands.\n"
-        f"• <b>/setup</b> — Full Brand Persona, Genre, Audience &amp; Voice wizard.\n"
+        f"• <b>/plan</b> — Check daily quota, plan expiry &amp; upgrade.\n"
+        f"• <b>/brands</b> — Create &amp; switch between multiple brands.\n"
+        f"• <b>/setup</b> — 45-second Brand Persona &amp; Voice wizard.\n"
         f"• <b>/overview</b> (or <b>/ideas</b>) — Generate 4 customized angles (Status, Static, Carousel, Reel).\n"
-        f"• <b>/profile</b> — View &amp; edit Persona DNA, Audience, Pillars &amp; Virality Goal.\n"
+        f"• <b>/profile</b> — View &amp; edit Persona DNA, Audience, Pillars &amp; Goal.\n"
         f"• <b>/bio_seo</b> — Optimize Instagram Display Name &amp; Bio for search.\n"
-        f"• <b>/connect</b> — Connect Instagram Graph API &amp; LinkedIn for 1-tap publishing.\n"
+        f"• <b>/connect</b> — Connect Instagram &amp; LinkedIn for 1-tap auto-publishing.\n"
         f"• <b>/theme</b> — Choose from 6 visual presets or custom accent hex.\n"
-        f"• <b>/ask [question]</b> — Ask anything about this tool or Instagram growth.\n\n"
+        f"• <b>/ask [question]</b> — Ask anything about this tool or social growth.\n\n"
         f"<b>Create On-Demand:</b>\n"
         f"Send any <b>text idea</b>, <b>voice note</b>, or <b>photo</b> anytime!"
     )
@@ -1806,7 +1964,33 @@ async def handle_callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = query.data
     caller_uid = _get_uid(update)
 
-    # Public 1-tap onboarding/access callbacks for unsubscribed users
+    # Public 1-tap onboarding/access & billing callbacks (available before activation)
+    if data == "access:trial":
+        tg_user = update.effective_user.username if update.effective_user else ""
+        ok, msg = tenant_store.start_free_trial(caller_uid, telegram_username=tg_user or "")
+        if ok:
+            await query.message.reply_html(
+                f"🎁 <b>{html.escape(msg)}</b>\n\nTap below for your quick <b>45-second setup</b>:",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("🚀 Start 45-Second Setup", callback_data="action:start_setup")]
+                ]),
+            )
+        else:
+            await query.message.reply_html(
+                f"ℹ️ {html.escape(msg)}\n\nYou can subscribe anytime with Telegram Stars or enter a license key:"
+            )
+            await cmd_plan(update, context)
+        return
+
+    if data == "action:plan_public":
+        await cmd_plan(update, context)
+        return
+
+    if data.startswith("buy_stars:"):
+        tier = data.split(":", 1)[1]
+        await _send_stars_invoice(caller_uid, tier, context.bot)
+        return
+
     if data == "access:request":
         tg_user = update.effective_user.username if update.effective_user else ""
         first_name = update.effective_user.first_name if update.effective_user else "creator"
@@ -1842,7 +2026,8 @@ async def handle_callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "3️⃣ <b>Tap Approve:</b> Save &amp; post anywhere, or auto-publish in 1 tap.\n\n"
             "👇 <b>Ready to try it?</b>",
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("🙋 Request Free Access (1-Tap)", callback_data="access:request")],
+                [InlineKeyboardButton("🎁 Start 7-Day Free Trial (Instant)", callback_data="access:trial")],
+                [InlineKeyboardButton("⭐ Subscribe Now (Telegram Stars)", callback_data="action:plan_public")],
                 [InlineKeyboardButton("🔑 I Have an Invite Code", callback_data="access:enter_key")],
             ]),
         )
@@ -1893,6 +2078,8 @@ async def handle_callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await cmd_brands(update, context)
     elif data == "action:connect":
         await cmd_connect(update, context)
+    elif data == "action:plan":
+        await cmd_plan(update, context)
     elif data == "connect_help":
         await query.message.reply_html(
             "❓ <b>How Auto-Publish Keys Work (Optional)</b>\n"
@@ -2177,6 +2364,7 @@ async def post_init_setup(app):
     """Registers native commands in Telegram UI so the [/] button pops up the menu."""
     commands = [
         BotCommand("start", "🏠 Home dashboard & active brand"),
+        BotCommand("plan", "💎 View plan, daily quota & upgrade"),
         BotCommand("brands", "🏷️ Create & switch Instagram brands"),
         BotCommand("setup", "🚀 Onboarding (niche, audience, voice, pillars)"),
         BotCommand("overview", "🎯 4-format viral content roadmap"),
@@ -2294,7 +2482,10 @@ def create_bot_app():
     app.add_handler(onboarding_conv)
     app.add_handler(edit_conv)
     app.add_handler(ask_conv)
+    app.add_handler(PreCheckoutQueryHandler(handle_pre_checkout))
+    app.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, handle_successful_payment))
     app.add_handler(CommandHandler("start", cmd_start))
+    app.add_handler(CommandHandler("plan", cmd_plan))
     app.add_handler(CommandHandler("register", cmd_register))
     app.add_handler(CommandHandler("activate", cmd_activate))
     app.add_handler(CommandHandler("gen_key", cmd_gen_key))

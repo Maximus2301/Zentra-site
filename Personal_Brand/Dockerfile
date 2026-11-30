@@ -34,8 +34,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # This avoids downloading 150MB from HuggingFace on Cloud Run cold-starts!
 RUN python -c "from transformers import pipeline; pipeline('automatic-speech-recognition', model='openai/whisper-tiny')"
 
-# Copy the Personal_Brand package
+# Copy the Personal_Brand package and BrandCraft landing page
 COPY Personal_Brand /app/Personal_Brand
+COPY brandcraft /app/brandcraft
 
 # Ensure directory structure for outputs and assets exists with correct permissions
 RUN mkdir -p /app/Personal_Brand/output /app/Personal_Brand/assets && \

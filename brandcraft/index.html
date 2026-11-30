@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandCraft AI — Voice Note to Instagram Carousels, Reels & LinkedIn Posts | @BrandCraftAIBot</title>
+  <meta name="description" content="Turn a 10-second voice note or 1-line idea into SEO-ready Instagram Carousels, 9:16 Reels, Static Posts, and LinkedIn PDF Carousels directly inside Telegram. Start free with @BrandCraftAIBot." />
+  <link rel="canonical" href="https://zentraai.in/brandcraft/" />
+  <meta property="og:title" content="BrandCraft AI — Autonomous Personal Brand Studio on Telegram" />
+  <meta property="og:description" content="Send a 10-second voice note or thought on Telegram. Get ready-to-post Instagram Carousels, Reels, and LinkedIn posts in 30 seconds — approve & publish in 1 tap." />
+  <meta property="og:url" content="https://zentraai.in/brandcraft/" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BrandCraft AI",
+    "alternateName": "@BrandCraftAIBot",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Telegram (iOS, Android, Desktop, Web)",
+    "url": "https://zentraai.in/brandcraft/",
+    "sameAs": "https://t.me/BrandCraftAIBot",
+    "description": "AI personal branding bot on Telegram that converts short voice notes or text ideas into Instagram Carousels, 9:16 Reels, Static Posts, Status Cards, and LinkedIn PDF Carousels with 1-tap human-in-the-loop approval and direct publishing.",
+    "offers": [
+      { "@type": "Offer", "name": "Free 7-Day Trial", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Creator Monthly", "price": "12", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Pro Monthly", "price": "24", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Agency Monthly", "price": "59", "priceCurrency": "USD" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does BrandCraft AI create Instagram Carousels and Reels inside Telegram?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open @BrandCraftAIBot on Telegram, complete the 45-second setup, and send a 10-second voice note or one-line idea. BrandCraft AI writes your hook in your brand voice, renders 4:5 portrait carousel slides or a 9:16 MP4 Reel with voiceover, scores SEO/AEO reach, and lets you save or auto-publish in one tap."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need Instagram or LinkedIn API keys just to create posts?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You can generate and download every carousel slide, static graphic, quote card, and 9:16 MP4 Reel directly inside Telegram with zero API keys. Connecting Instagram Graph API or LinkedIn via /connect is completely optional for 1-tap auto-publishing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I manage multiple personal brands or client accounts?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The Pro plan supports up to 3 isolated brand workspaces and the Agency plan supports up to 10 brands, each with its own voice profile, visual theme, and publishing credentials via /brands."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I pay for a BrandCraft AI subscription?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can start with a 7-day free trial instantly inside @BrandCraftAIBot and upgrade with Telegram Stars in 2 taps or via web checkout (UPI / cards in India or international cards)."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0D0D0F;
+      --bg-deep: #09090B;
+      --surface: #141418;
+      --surface-2: #1B1B21;
+      --border: #2A2A32;
+      --gold: #C9A22A;
+      --gold-light: #E8CA6A;
+      --gold-bright: #F4DD8C;
+      --teal: #6ECFDB;
+      --teal-light: #A8E8F4;
+      --text: #F4F4F0;
+      --muted: #93939E;
+      --radius: 18px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(201,162,42,0.14) 0%, transparent 34%),
+        radial-gradient(circle at 85% 8%, rgba(110,207,219,0.10) 0%, transparent 28%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(9,9,11,0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(201,162,42,0.22), rgba(110,207,219,0.18));
+      border: 1px solid rgba(201,162,42,0.45);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700;
+      letter-spacing: 0.12em; color: var(--gold-light);
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #161000 !important;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(110,207,219,0.10); border: 1px solid rgba(110,207,219,0.28);
+      color: var(--teal-light); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 4.4vw, 54px); font-weight: 800;
+      line-height: 1.07; letter-spacing: -0.04em; margin-bottom: 18px;
+    }
+    .grad {
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 45%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 17px; color: var(--muted); max-width: 540px; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #181100; box-shadow: 0 10px 28px rgba(201,162,42,0.22);
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 22px; border-radius: 12px; font-size: 15px; font-weight: 700;
+      text-decoration: none;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal-light); }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); }
+    .trust-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Mock Telegram Card */
+    .tg-mock {
+      background: linear-gradient(180deg, #171A21 0%, #111318 100%);
+      border: 1px solid #2A3140; border-radius: 22px; padding: 20px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.45);
+    }
+    .tg-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;
+    }
+    .tg-bot-id { display: flex; align-items: center; gap: 10px; }
+    .tg-ava {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--teal));
+      display: grid; place-items: center; font-weight: 800; color: #111;
+    }
+    .tg-bubble-in {
+      background: #232A38; border-radius: 14px 14px 4px 14px;
+      padding: 10px 14px; font-size: 13px; margin-left: auto; max-width: 85%; margin-bottom: 12px;
+    }
+    .tg-bubble-out {
+      background: #1B202C; border: 1px solid #2D3648; border-radius: 4px 14px 14px 14px;
+      padding: 14px; font-size: 13px; color: #DCE2EE;
+    }
+    .tg-scores {
+      display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px;
+      background: rgba(110,207,219,0.12); color: var(--teal-light); font-size: 12px; font-weight: 700;
+    }
+    .tg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .tg-btn {
+      text-align: center; padding: 9px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px; font-weight: 700;
+    }
+    .tg-btn.approve {
+      grid-column: 1 / -1;
+      background: rgba(201,162,42,0.18); border-color: rgba(201,162,42,0.45); color: var(--gold-bright);
+    }
+
+    /* Section Headings */
+    section { padding: 64px 0; }
+    .sec-head { text-align: center; max-width: 660px; margin: 0 auto 40px; }
+    .sec-head h2 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 16px; }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px 24px;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: rgba(201,162,42,0.15); border: 1px solid rgba(201,162,42,0.38);
+      color: var(--gold-bright); font-weight: 800; font-size: 14px;
+      display: grid; place-items: center; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .fmt-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--teal); margin-bottom: 10px;
+    }
+
+    /* Pricing */
+    .billing-bar {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+    }
+    .curr-btn {
+      padding: 9px 16px; border-radius: 10px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700;
+    }
+    .curr-btn.active {
+      background: rgba(201,162,42,0.16); border-color: var(--gold); color: var(--gold-bright);
+    }
+    .price-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px 22px;
+      display: flex; flex-direction: column;
+    }
+    .price-card.featured {
+      border-color: rgba(201,162,42,0.65);
+      background: linear-gradient(180deg, rgba(201,162,42,0.09) 0%, var(--surface) 45%);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.35);
+    }
+    .tier-badge {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--teal); margin-bottom: 8px;
+    }
+    .price-card.featured .tier-badge { color: var(--gold-bright); }
+    .price-val { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 4px; }
+    .price-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; min-height: 18px; }
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 24px; flex: 1; }
+    .feat-list li { font-size: 13px; color: #D4D4DC; display: flex; gap: 8px; }
+    .feat-list li::before { content: '✓'; color: var(--teal); font-weight: 800; }
+    .tier-cta {
+      display: block; text-align: center; padding: 12px 14px; border-radius: 11px;
+      text-decoration: none; font-size: 14px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .tier-cta:hover { border-color: var(--teal); }
+    .price-card.featured .tier-cta {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      border: none; color: #181100;
+    }
+
+    /* FAQ */
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px;
+    }
+    summary { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; }
+    details p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 24px; margin-top: 40px;
+      text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--gold-light); text-decoration: none; margin: 0 10px; }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .grid-4, .price-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 14px 18px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .grid-3, .grid-4, .price-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="https://zentraai.in/" class="nav-brand">
+      <div class="brand-mark">✨</div>
+      <span class="brand-title">BRANDCRAFT AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How It Works</a>
+      <a href="#formats">Formats</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://t.me/BrandCraftAIBot?start=trial" class="nav-cta">Try Free →</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <div class="pill">⚡ Live on Telegram • @BrandCraftAIBot</div>
+        <h1>Turn a 10s voice note into <span class="grad">Instagram &amp; LinkedIn posts.</span></h1>
+        <p class="hero-sub">
+          No Canva templates, no complex prompts, no laptop required. Speak one idea into Telegram —
+          get ready-to-post <strong>4:5 Carousels</strong>, <strong>9:16 Reels</strong>, and
+          <strong>LinkedIn PDFs</strong> scored for SEO &amp; reach in 30 seconds.
+        </p>
+        <div class="hero-actions">
+          <a href="https://t.me/BrandCraftAIBot?start=trial" class="btn-primary">🎁 Start 7-Day Free Trial →</a>
+          <a href="#pricing" class="btn-secondary">See Plans &amp; Stars Pricing</a>
+        </div>
+        <div class="trust-row">
+          <span>✓ 45-second setup</span>
+          <span>✓ No API keys required to create</span>
+          <span>✓ 1-tap IG &amp; LinkedIn publish</span>
+        </div>
+      </div>
+
+      <div class="tg-mock" aria-label="BrandCraft AI Telegram preview">
+        <div class="tg-top">
+          <div class="tg-bot-id">
+            <div class="tg-ava">BC</div>
+            <div>
+              <div style="font-weight:800;font-size:14px;">BrandCraft AI</div>
+              <div style="font-size:11px;color:var(--teal);">@BrandCraftAIBot • bot</div>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">30s turnaround</span>
+        </div>
+        <div class="tg-bubble-in">🎙️ <em>"Most people lose consistency because they try to write 7 days of posts on Sunday..."</em></div>
+        <div class="tg-bubble-out">
+          <strong>📑 6-Slide Carousel (4:5) Ready</strong><br />
+          Hook: <em>"Stop Batching Content on Sundays. Do This Instead."</em><br />
+          <span class="tg-scores">Reach &amp; SEO Score: 91/100 • AEO Ready</span>
+          <div class="tg-btns">
+            <div class="tg-btn approve">🚀 Approve &amp; Publish IG / LinkedIn</div>
+            <div class="tg-btn">🔄 Alternate Hook</div>
+            <div class="tg-btn">✏️ Edit Caption</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <section id="how">
+      <div class="sec-head">
+        <h2>Built for Busy Founders, Creators &amp; Experts</h2>
+        <p>Zero learning curve. Everything happens right inside Telegram.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>45-Second Setup</h3>
+          <p>Tap 1 button, share your name and 1 plain sentence about what you do. BrandCraft AI automatically builds your bio, audience, and content pillars.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Send Any Thought or Voice Note</h3>
+          <p>Drop a 10-second voice note, photo, or rough sentence. Choose Status Card, Static Post, 6-Slide Carousel, or 9:16 Video Reel.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Approve &amp; Post in 1 Tap</h3>
+          <p>Save the rendered PNGs/MP4s directly to your phone—or connect Instagram &amp; LinkedIn via <code>/connect</code> for 1-tap auto-publishing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 FORMATS -->
+    <section id="formats">
+      <div class="sec-head">
+        <h2>All 4 High-Reach Formats + SEO &amp; AEO</h2>
+        <p>Every asset is rendered in crisp 1080px quality and scored across Hook, Persona Fit, Meta Virality, Search SEO, and AI Answer Engine (AEO) citation.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="fmt-tag">4:5 Authority Deck</div>
+          <h3>5–7 Slide Carousels</h3>
+          <p>High-save portrait PNG slides for Instagram and auto-converted native swipeable PDF Documents for LinkedIn.</p>
+        </div>
+        <div class="card">
+          <div class="fmt-tag">9:16 Vertical MP4</div>
+          <h3>Kinetic Reels</h3>
+          <p>Timed hook script, teleprompter, AI voiceover (or your own voice note), and FFmpeg-rendered 1080×1920 MP4 video.</p>
+        </div>
+        <div class="card">
+          <div class="fmt-tag">4:5 Graphic / Photo</div>
+          <h3>Static &amp; Photo Posts</h3>
+          <p>Checklist cards, myth-vs-fact comparisons, stat spotlights, or clean branded overlays on your own photos.</p>
+        </div>
+        <div class="card">
+          <div class="fmt-tag">Search + Bio SEO</div>
+          <h3>Status Cards &amp; /bio_seo</h3>
+          <p>Punchy contrarian quote cards plus Instagram Display Name, 150-char Bio SEO, ALT text, and pinned comments.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing">
+      <div class="sec-head">
+        <h2>Simple Monthly Pricing</h2>
+        <p>Start with a free 7-day trial. Upgrade anytime inside Telegram with Stars or via Web Checkout.</p>
+      </div>
+
+      <div class="billing-bar" role="group" aria-label="Currency selector">
+        <button class="curr-btn active" onclick="setCurrency('inr', this)">🇮🇳 India (INR ₹)</button>
+        <button class="curr-btn" onclick="setCurrency('usd', this)">🌎 Global (USD $)</button>
+        <button class="curr-btn" onclick="setCurrency('stars', this)">⭐ Telegram Stars</button>
+      </div>
+
+      <div class="price-grid">
+        <div class="price-card">
+          <div class="tier-badge">7-Day Free Trial</div>
+          <h3>Trial</h3>
+          <div class="price-val" data-inr="₹0" data-usd="$0" data-stars="0 ⭐">₹0</div>
+          <div class="price-sub">No card required • Instant unlock</div>
+          <ul class="feat-list">
+            <li>1 Brand workspace</li>
+            <li>3 AI posts / day for 7 days</li>
+            <li>All 4 formats (Carousels &amp; Reels)</li>
+            <li>Voice-note to post + Critic score</li>
+          </ul>
+          <a href="https://t.me/BrandCraftAIBot?start=trial" class="tier-cta">Start Free Trial →</a>
+        </div>
+
+        <div class="price-card">
+          <div class="tier-badge">Solo Creators</div>
+          <h3>Creator</h3>
+          <div class="price-val" data-inr="₹499" data-usd="$12" data-stars="850 ⭐">₹499</div>
+          <div class="price-sub" data-sub-inr="per month • launch value vs Canva Pro" data-sub-usd="per month • save vs $15–$30 tools" data-sub-stars="per 30 days inside Telegram">per month • launch value vs Canva Pro</div>
+          <ul class="feat-list">
+            <li>1 Brand workspace</li>
+            <li>5 AI posts / day (150 / mo)</li>
+            <li>IG &amp; LinkedIn 1-tap auto-publish</li>
+            <li>/bio_seo + AEO article snippets</li>
+          </ul>
+          <a href="https://t.me/BrandCraftAIBot?start=plan_creator" class="tier-cta">Choose Creator →</a>
+        </div>
+
+        <div class="price-card featured">
+          <div class="tier-badge">Most Popular</div>
+          <h3>Pro</h3>
+          <div class="price-val" data-inr="₹1,299" data-usd="$24" data-stars="1,699 ⭐">₹1,299</div>
+          <div class="price-sub" data-sub-inr="per month • multi-brand founders" data-sub-usd="per month • multi-brand founders" data-sub-stars="per 30 days inside Telegram">per month • multi-brand founders</div>
+          <ul class="feat-list">
+            <li>Up to 3 Brand workspaces</li>
+            <li>15 AI posts / day (450 / mo)</li>
+            <li>LinkedIn PDF + IG Carousel &amp; Reels</li>
+            <li>/ask AI Strategy Advisor + themes</li>
+          </ul>
+          <a href="https://t.me/BrandCraftAIBot?start=plan_pro" class="tier-cta">Start Pro Plan →</a>
+        </div>
+
+        <div class="price-card">
+          <div class="tier-badge">Teams &amp; Studios</div>
+          <h3>Agency</h3>
+          <div class="price-val" data-inr="₹3,999" data-usd="$59" data-stars="3,999 ⭐">₹3,999</div>
+          <div class="price-sub" data-sub-inr="per month • 10 isolated client brands" data-sub-usd="per month • 10 isolated client brands" data-sub-stars="per 30 days inside Telegram">per month • 10 isolated client brands</div>
+          <ul class="feat-list">
+            <li>Up to 10 isolated Brand workspaces</li>
+            <li>40 AI posts / day (1,200 / mo)</li>
+            <li>Per-brand IG &amp; LinkedIn credentials</li>
+            <li>Priority onboarding &amp; support</li>
+          </ul>
+          <a href="https://t.me/BrandCraftAIBot?start=plan_agency" class="tier-cta">Choose Agency →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="sec-head">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Do I need Instagram or LinkedIn API keys just to generate posts?</summary>
+          <p>No. You can generate and save every carousel slide, static image, status card, and 9:16 MP4 Reel straight from Telegram without connecting any API keys. Connecting via <code>/connect</code> is only needed if you want 1-tap auto-publishing.</p>
+        </details>
+        <details>
+          <summary>How fast is setup for first-time users?</summary>
+          <p>About 45 seconds. Tap <strong>Start 7-Day Free Trial</strong>, tap your name, optionally skip photo/handle, and send one plain sentence about what you do. BrandCraft AI builds your entire profile automatically.</p>
+        </details>
+        <details>
+          <summary>How do Telegram Stars vs. Web Checkout work?</summary>
+          <p>Telegram Stars lets you upgrade in 2 taps inside Telegram using Apple Pay or Google Pay. If you prefer UPI or cards via web checkout, contact <a href="mailto:hello@zentraai.in" style="color:var(--gold-light);">hello@zentraai.in</a> or redeem a 1-tap activation link directly into <code>@BrandCraftAIBot</code>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a href="https://zentraai.in/">Zantra Home</a>
+      <a href="https://t.me/BrandCraftAIBot">@BrandCraftAIBot</a>
+      <a href="https://zentraai.in/privacy">Privacy Policy</a>
+      <a href="mailto:hello@zentraai.in">Contact</a>
+    </div>
+    <p style="margin-top:12px;">© 2026 Zantra / BrandCraft AI. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function setCurrency(curr, btn) {
+      document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.price-val').forEach(el => {
+        el.textContent = el.getAttribute('data-' + curr);
+      });
+      document.querySelectorAll('[data-sub-inr]').forEach(el => {
+        el.textContent = el.getAttribute('data-sub-' + curr);
+      });
+    }
+  </script>
+</body>
+</html>

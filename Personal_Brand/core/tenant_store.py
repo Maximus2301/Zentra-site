@@ -31,6 +31,59 @@ DATA_DIR = PROJECT_ROOT / "data"
 TENANTS_DIR = PROJECT_ROOT / "tenants"
 DB_PATH = DATA_DIR / "brand_os.db"
 
+PLAN_CATALOG: Dict[str, Dict[str, Any]] = {
+    "trial": {
+        "label": "Free Trial",
+        "max_brands": 1,
+        "daily_limit": 3,
+        "duration_days": 7,
+        "stars": 0,
+        "inr": 0,
+        "usd": 0,
+    },
+    "creator": {
+        "label": "Creator",
+        "max_brands": 1,
+        "daily_limit": 5,
+        "duration_days": 30,
+        "stars": 850,
+        "inr": 499,
+        "usd": 12,
+    },
+    "pro": {
+        "label": "Pro",
+        "max_brands": 3,
+        "daily_limit": 15,
+        "duration_days": 30,
+        "stars": 1699,
+        "inr": 1299,
+        "usd": 24,
+    },
+    "agency": {
+        "label": "Agency",
+        "max_brands": 10,
+        "daily_limit": 40,
+        "duration_days": 30,
+        "stars": 3999,
+        "inr": 3999,
+        "usd": 59,
+    },
+    "pilot": {
+        "label": "Pilot",
+        "max_brands": 3,
+        "daily_limit": 15,
+        "duration_days": 30,
+        "stars": 0,
+        "inr": 0,
+        "usd": 0,
+    },
+}
+
+
+def get_plan_spec(plan: str) -> Dict[str, Any]:
+    key = (plan or "pilot").strip().lower()
+    return dict(PLAN_CATALOG.get(key, PLAN_CATALOG["pilot"]))
+
 
 def _slugify(value: str, fallback: str = "default") -> str:
     clean = re.sub(r"[^a-z0-9_-]+", "_", (value or "").strip().lower()).strip("_")
@@ -82,7 +135,8 @@ class TenantStore:
                     usage_date TEXT DEFAULT '',
                     active_brand_slug TEXT NOT NULL DEFAULT 'default',
                     created_at TEXT NOT NULL,
-                    expires_at TEXT DEFAULT ''
+                    expires_at TEXT DEFAULT '',
+                    trial_used INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE TABLE IF NOT EXISTS brands (
@@ -109,6 +163,9 @@ class TenantStore:
                 );
                 """
             )
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+            if "trial_used" not in cols:
+                conn.execute("ALTER TABLE users ADD COLUMN trial_used INTEGER NOT NULL DEFAULT 0")
             # Auto-seed owner from TELEGRAM_CHAT_ID as active admin
             if TELEGRAM_CHAT_ID:
                 now = datetime.now(timezone.utc).isoformat()
@@ -221,12 +278,16 @@ class TenantStore:
         self,
         telegram_user_id: str,
         plan: str = "pilot",
-        max_brands: int = 3,
-        daily_limit: int = 15,
-        duration_days: int = 30,
+        max_brands: Optional[int] = None,
+        daily_limit: Optional[int] = None,
+        duration_days: Optional[int] = None,
     ) -> None:
+        spec = get_plan_spec(plan)
+        resolved_brands = int(max_brands if max_brands is not None else spec["max_brands"])
+        resolved_daily = int(daily_limit if daily_limit is not None else spec["daily_limit"])
+        resolved_days = int(duration_days if duration_days is not None else spec["duration_days"])
         now = datetime.now(timezone.utc)
-        exp = (now + timedelta(days=duration_days)).isoformat()
+        exp = (now + timedelta(days=resolved_days)).isoformat()
         with self._connect() as conn:
             conn.execute(
                 """
@@ -241,7 +302,7 @@ class TenantStore:
                     daily_limit = excluded.daily_limit,
                     expires_at = excluded.expires_at
                 """,
-                (str(telegram_user_id), plan, max_brands, daily_limit, now.isoformat(), exp),
+                (str(telegram_user_id), plan.lower(), resolved_brands, resolved_daily, now.isoformat(), exp),
             )
             conn.execute(
                 """
@@ -251,6 +312,115 @@ class TenantStore:
                 (str(telegram_user_id), now.isoformat()),
             )
         self._sync_db()
+
+    def start_free_trial(
+        self,
+        telegram_user_id: str,
+        telegram_username: str = "",
+    ) -> Tuple[bool, str]:
+        """Instantly activates a one-time 7-day free trial (1 brand, 3 posts/day)."""
+        if self.is_admin(telegram_user_id):
+            return True, "Admin workspace is already active."
+        existing = self.get_user(telegram_user_id)
+        if existing and existing.get("status") == "active":
+            return True, f"Your '{existing.get('plan', 'active')}' plan is already active."
+        if existing and int(existing.get("trial_used") or 0) == 1:
+            return False, "Your 7-day free trial has already been used on this Telegram account."
+
+        spec = get_plan_spec("trial")
+        now = datetime.now(timezone.utc)
+        exp = (now + timedelta(days=spec["duration_days"])).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO users (
+                    telegram_user_id, telegram_username, plan, status,
+                    max_brands, daily_limit, active_brand_slug, created_at, expires_at, trial_used
+                ) VALUES (?, ?, 'trial', 'active', ?, ?, 'default', ?, ?, 1)
+                ON CONFLICT(telegram_user_id) DO UPDATE SET
+                    telegram_username = excluded.telegram_username,
+                    plan = 'trial',
+                    status = 'active',
+                    max_brands = excluded.max_brands,
+                    daily_limit = excluded.daily_limit,
+                    expires_at = excluded.expires_at,
+                    trial_used = 1
+                """,
+                (
+                    str(telegram_user_id),
+                    telegram_username,
+                    spec["max_brands"],
+                    spec["daily_limit"],
+                    now.isoformat(),
+                    exp,
+                ),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO brands (telegram_user_id, brand_slug, display_name, created_at)
+                VALUES (?, 'default', 'Primary Instagram Brand', ?)
+                """,
+                (str(telegram_user_id), now.isoformat()),
+            )
+        self._sync_db()
+        return True, f"7-day Free Trial activated ({spec['daily_limit']} posts/day, {spec['max_brands']} brand)."
+
+    def get_quota_status(self, telegram_user_id: str) -> Dict[str, Any]:
+        """Returns plan, quota usage, brand count, and days remaining for `/plan`."""
+        brands_used = len(self.list_brands(telegram_user_id))
+        if self.is_admin(telegram_user_id):
+            return {
+                "plan": "admin",
+                "label": "Owner Admin",
+                "status": "active",
+                "daily_used": 0,
+                "daily_limit": 999,
+                "remaining_today": 999,
+                "brands_used": max(1, brands_used),
+                "max_brands": 20,
+                "expires_at": "",
+                "days_left": None,
+            }
+
+        user = self.get_user(telegram_user_id)
+        if not user:
+            return {
+                "plan": "none",
+                "label": "Not Subscribed",
+                "status": "unregistered",
+                "daily_used": 0,
+                "daily_limit": 0,
+                "remaining_today": 0,
+                "brands_used": 0,
+                "max_brands": 0,
+                "expires_at": "",
+                "days_left": 0,
+            }
+
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        used = int(user["daily_used"]) if user.get("usage_date") == today else 0
+        limit = int(user.get("daily_limit") or 0)
+        days_left: Optional[int] = None
+        if user.get("expires_at"):
+            try:
+                exp = datetime.fromisoformat(user["expires_at"])
+                delta = exp - datetime.now(timezone.utc)
+                days_left = max(0, delta.days + (1 if delta.seconds > 0 and delta.days >= 0 else 0))
+            except ValueError:
+                pass
+        spec = get_plan_spec(user.get("plan", "pilot"))
+        return {
+            "plan": user.get("plan", "pilot"),
+            "label": spec["label"],
+            "status": user.get("status", "unknown"),
+            "daily_used": used,
+            "daily_limit": limit,
+            "remaining_today": max(0, limit - used),
+            "brands_used": brands_used,
+            "max_brands": int(user.get("max_brands") or 1),
+            "expires_at": user.get("expires_at") or "",
+            "days_left": days_left,
+        }
 
     def suspend_user(self, telegram_user_id: str) -> None:
         with self._connect() as conn:
@@ -264,13 +434,20 @@ class TenantStore:
         self,
         created_by: str,
         plan: str = "pilot",
-        max_brands: int = 3,
-        daily_limit: int = 15,
-        duration_days: int = 30,
+        max_brands: Optional[int] = None,
+        daily_limit: Optional[int] = None,
+        duration_days: Optional[int] = None,
     ) -> str:
-        """Creates a single-use pilot activation key."""
+        """Creates a single-use tiered activation key."""
+        clean_plan = (plan or "pilot").strip().lower()
+        spec = get_plan_spec(clean_plan)
+        resolved_brands = int(max_brands if max_brands is not None else spec["max_brands"])
+        resolved_daily = int(daily_limit if daily_limit is not None else spec["daily_limit"])
+        resolved_days = int(duration_days if duration_days is not None else spec["duration_days"])
+
+        prefix = clean_plan.upper()[:8]
         token = secrets.token_hex(4).upper()
-        code = f"PILOT-{token[:4]}-{token[4:]}"
+        code = f"{prefix}-{token[:4]}-{token[4:]}"
         now = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
             conn.execute(
@@ -278,7 +455,7 @@ class TenantStore:
                 INSERT INTO licenses (code, plan, max_brands, daily_limit, duration_days, created_by, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (code, plan, max_brands, daily_limit, duration_days, str(created_by), now),
+                (code, clean_plan, resolved_brands, resolved_daily, resolved_days, str(created_by), now),
             )
         self._sync_db()
         return code
