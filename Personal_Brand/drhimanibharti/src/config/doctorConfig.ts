@@ -63,7 +63,7 @@ export const DOCTOR_CONFIG = {
     fullName: "Dr. Himani J Bharti",
     shortName: "Dr. Himani Bharti",
     specialty: "Ophthalmologist",
-    superSpecialtySummary: "Cataract Evaluation, Diabetic Retinopathy Screening & Comprehensive Eye Care",
+    superSpecialtySummary: "Glaucoma Specialist, Cataract Evaluation, Dry Eye & Computer Vision Syndrome & Comprehensive Eye Care",
     degrees: "MBBS, MS (Ophthalmology)",
     degreeNote: "MBBS, MS (Ophthalmology)",
     registrationNumber: "MP Medical Council Reg. No.: MP-14694",
