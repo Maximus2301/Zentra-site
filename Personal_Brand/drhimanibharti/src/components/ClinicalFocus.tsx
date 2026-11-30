@@ -75,18 +75,23 @@ export const ClinicalFocus: React.FC = () => {
                     {area.keyInsight}
                   </div>
 
-                  {/* Expandable Clinical Details */}
-                  {isExpanded && (
-                    <div className="mt-4 pt-4 border-t border-slate-200 space-y-2 animate-fadeIn text-xs text-slate-700">
-                      <div className="font-bold text-navy-800">Diagnostic & Clinical Procedures:</div>
-                      {area.clinicalDetails.map((detail, idx) => (
-                        <div key={idx} className="flex items-start space-x-2">
-                          <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
-                          <span>{detail}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  {/* Expandable Clinical Details (kept mounted for SEO/AEO crawlability) */}
+                  <div
+                    className={
+                      isExpanded
+                        ? 'mt-4 pt-4 border-t border-slate-200 space-y-2 animate-fadeIn text-xs text-slate-700'
+                        : 'hidden'
+                    }
+                    aria-hidden={!isExpanded}
+                  >
+                    <div className="font-bold text-navy-800">Diagnostic & Clinical Procedures:</div>
+                    {area.clinicalDetails.map((detail, idx) => (
+                      <div key={idx} className="flex items-start space-x-2">
+                        <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
+                        <span>{detail}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Card Action Link */}

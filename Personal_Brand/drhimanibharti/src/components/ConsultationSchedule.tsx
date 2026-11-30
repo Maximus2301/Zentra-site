@@ -96,6 +96,13 @@ export const ConsultationSchedule: React.FC = () => {
                       <div><span className="font-semibold text-slate-800">Evening:</span> {loc.timings.eveningSlot}</div>
                     </div>
                   )}
+                  <div className="flex items-center space-x-2 pl-6 pt-1 text-xs text-slate-700">
+                    <Phone className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                    <span className="font-semibold">Appointment Desk:</span>
+                    <a href={`tel:${loc.phoneDesk}`} className="font-bold text-navy-900 hover:text-teal-700">
+                      {loc.phoneDeskDisplay}
+                    </a>
+                  </div>
                 </div>
 
                 {/* Clinic Note if present */}

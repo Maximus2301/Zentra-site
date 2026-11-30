@@ -19,9 +19,9 @@ export const Footer: React.FC = () => {
                 <Eye className="w-5 h-5 text-teal-400" />
               </div>
               <div>
-                <h4 className="text-xl font-bold text-white tracking-tight">
+                <p className="text-xl font-bold text-white tracking-tight">
                   {DOCTOR_CONFIG.identity.fullName}
-                </h4>
+                </p>
                 <p className="text-xs font-semibold text-teal-400">
                   {DOCTOR_CONFIG.identity.specialty} • Indore, MP
                 </p>
@@ -92,9 +92,9 @@ export const Footer: React.FC = () => {
 
           {/* Col 2: Quick Links (3 cols) */}
           <div className="lg:col-span-3 space-y-3">
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Clinical Navigation
-            </h5>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li>
                 <a href="#clinical-focus" className="hover:text-teal-400 transition-colors">
@@ -126,9 +126,9 @@ export const Footer: React.FC = () => {
 
           {/* Col 3: Contact & Desk Inquiries (4 cols) */}
           <div className="lg:col-span-4 space-y-3">
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Appointment & Inquiries Desk
-            </h5>
+            </h2>
             <div className="space-y-2.5 text-xs">
               <div className="flex items-start space-x-2">
                 <MapPin className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />

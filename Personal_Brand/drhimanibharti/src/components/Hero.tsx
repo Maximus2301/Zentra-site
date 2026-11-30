@@ -26,6 +26,7 @@ export const Hero: React.FC = () => {
             <div className="space-y-2">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-navy-900 tracking-tight leading-tight">
                 {DOCTOR_CONFIG.hero.headline}
+                <span className="sr-only"> — Ophthalmologist in Devguradia, Indore</span>
               </h1>
               <p className="text-lg sm:text-xl font-semibold text-teal-700">
                 {DOCTOR_CONFIG.identity.specialty} • {DOCTOR_CONFIG.identity.superSpecialtySummary}
@@ -116,9 +117,9 @@ export const Hero: React.FC = () => {
 
                   {/* Title & Practice Information */}
                   <div className="space-y-1">
-                    <h3 className="text-xl font-bold text-navy-900">
+                    <h2 className="text-xl font-bold text-navy-900">
                       {DOCTOR_CONFIG.identity.fullName}
-                    </h3>
+                    </h2>
                     <p className="text-xs font-semibold text-slate-600">
                       {DOCTOR_CONFIG.identity.specialty} • Comprehensive Care
                     </p>

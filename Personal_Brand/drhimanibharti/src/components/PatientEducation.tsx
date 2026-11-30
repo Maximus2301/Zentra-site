@@ -128,28 +128,31 @@ export const PatientEducation: React.FC<PatientEducationProps> = ({ onOpenVideo 
                   />
                 </button>
 
-                {isOpen && (
-                  <div className="px-6 pb-6 pt-2 border-t border-slate-100 space-y-4 text-sm text-slate-700 animate-fadeIn">
-                    
-                    {/* Detailed English Answer */}
-                    {(bilingualMode === 'both' || bilingualMode === 'english') && (
-                      <div className="leading-relaxed">
-                        <p>{faq.englishAnswer}</p>
-                      </div>
-                    )}
+                <div
+                  className={
+                    isOpen
+                      ? 'px-6 pb-6 pt-2 border-t border-slate-100 space-y-4 text-sm text-slate-700 animate-fadeIn'
+                      : 'hidden'
+                  }
+                  aria-hidden={!isOpen}
+                >
+                  {/* Detailed English Answer */}
+                  {(bilingualMode === 'both' || bilingualMode === 'english') && (
+                    <div className="leading-relaxed">
+                      <p>{faq.englishAnswer}</p>
+                    </div>
+                  )}
 
-                    {/* Hinglish Quick Summary Box */}
-                    {(bilingualMode === 'both' || bilingualMode === 'hinglish') && (
-                      <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200/90 text-xs sm:text-sm text-teal-950 space-y-1">
-                        <div className="font-bold text-teal-800 flex items-center space-x-1.5 uppercase tracking-wider text-[11px]">
-                          <span>🇮🇳 Saral Bhasha Mein Samjhein (Hinglish):</span>
-                        </div>
-                        <p className="italic leading-relaxed">{faq.hinglishSummary}</p>
+                  {/* Hinglish Quick Summary Box */}
+                  {(bilingualMode === 'both' || bilingualMode === 'hinglish') && (
+                    <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200/90 text-xs sm:text-sm text-teal-950 space-y-1">
+                      <div className="font-bold text-teal-800 flex items-center space-x-1.5 uppercase tracking-wider text-[11px]">
+                        <span>🇮🇳 Saral Bhasha Mein Samjhein (Hinglish):</span>
                       </div>
-                    )}
-
-                  </div>
-                )}
+                      <p className="italic leading-relaxed">{faq.hinglishSummary}</p>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}

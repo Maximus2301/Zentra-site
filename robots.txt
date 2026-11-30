@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zentraai.in/sitemap.xml
+Sitemap: https://zentraai.in/drhimanibharti/sitemap.xml
