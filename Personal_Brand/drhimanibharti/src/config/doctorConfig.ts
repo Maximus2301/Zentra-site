@@ -65,8 +65,8 @@ export const DOCTOR_CONFIG = {
     specialty: "Ophthalmologist",
     superSpecialtySummary: "Cataract Evaluation, Diabetic Retinopathy Screening & Comprehensive Eye Care",
     degrees: "MBBS, MS (Ophthalmology)",
-    degreeNote: "[MBBS, MS (Ophthalmology) — Update Exact Degrees]",
-    registrationNumber: "[MP Medical Council / NMC Reg. No.: XXXXX]",
+    degreeNote: "MBBS, MS (Ophthalmology)",
+    registrationNumber: "MP Medical Council Reg. No.: MP-14694",
     medicalCouncil: "Madhya Pradesh Medical Council / National Medical Commission (NMC)",
     cityOfPractice: "Indore, Madhya Pradesh",
     experienceYears: "Clinical Specialist",
@@ -76,15 +76,15 @@ export const DOCTOR_CONFIG = {
   // 2. Direct Communication & Appointment Desks
   communication: {
     officialWebsite: "https://drhimanibharti.com",
-    primaryPhone: "+91XXXXXXXXXX",
-    primaryPhoneDisplay: "+91 XXXXX XXXXX",
-    whatsappDeskNumber: "91XXXXXXXXXX",
+    primaryPhone: "+918448426233",
+    primaryPhoneDisplay: "+91 84484 26233",
+    whatsappDeskNumber: "918448426233",
     whatsappPreFilledText: "Hello Dr. Himani J Bharti's Desk, I would like to inquire about an eye consultation in Indore.",
     get whatsappBookingUrl() {
       return `https://wa.me/${this.whatsappDeskNumber}?text=${encodeURIComponent(this.whatsappPreFilledText)}`;
     },
-    officialEmail: "desk@drhimanibharti.com",
-    peerLiaisonEmail: "referrals@drhimanibharti.com",
+    officialEmail: "drhj.bharti@gmail.com",
+    peerLiaisonEmail: "drhj.bharti@gmail.com",
   },
 
   // 3. Social Media & Digital Directory Links
@@ -94,14 +94,14 @@ export const DOCTOR_CONFIG = {
     instagramProfile: "https://www.instagram.com/drhimanibharti",
     instagramHandle: "@drhimanibharti",
     linkedinProfile: "https://www.linkedin.com/in/drhimanijbharti",
-    googleBusinessProfile: "https://maps.google.com/?q=Dr+Himani+J+Bharti+Ophthalmologist+Indore",
+    googleBusinessProfile: "https://maps.google.com/?q=Shri+Gurudev+Netra+Chikitsalaya+Devguradia+Indore+452016",
   },
 
   // 4. Hero Section Copy
   hero: {
     badge: "OPHTHALMOLOGY & EYE CARE • INDORE",
     headline: "Dr. Himani J Bharti",
-    credentialsLine: "MBBS, MS (Ophthalmology) | Reg. No: [MP Medical Council / NMC Reg. No.]",
+    credentialsLine: "MBBS, MS (Ophthalmology) | MP Medical Council Reg. No.: MP-14694",
     subheadline: "Clear, compassionate, and evidence-based eye care—helping patients and families in Indore make informed decisions about cataract, diabetic eye health, and lifelong vision.",
     primaryButtonText: "Book an Appointment (WhatsApp)",
     secondaryButtonText: "View Consultation Timings",
@@ -193,47 +193,26 @@ export const DOCTOR_CONFIG = {
   // 6. Portable "Where to Consult" Practice Locations (Configurable Array)
   practiceLocations: [
     {
-      id: "indore-active-host-clinic",
+      id: "indore-shri-gurudev-netra-chikitsalaya",
       isPrimary: true,
       statusBadge: "Active OPD Location",
-      name: "[Host Clinic Name, Indore]",
+      name: "Shri Gurudev Netra Chikitsalaya",
       tagline: "Outpatient Ophthalmology Consultations",
-      locality: "Scheme 140 / Vijay Nagar Area",
-      fullAddress: "[Clinic Address Line 1, Near Landmark, Scheme 140 / Vijay Nagar, Indore, Madhya Pradesh - 452016]",
-      landmark: "Easily accessible from AB Road and Ring Road",
+      locality: "Devguradia, Indore",
+      fullAddress: "Shri Gurudev Netra Chikitsalaya, Devguradia, Indore, Madhya Pradesh - 452016",
       city: "Indore",
       state: "Madhya Pradesh",
+      pincode: "452016",
       timings: {
-        days: "Monday – Saturday",
-        morningSlot: "10:30 AM – 2:00 PM",
-        eveningSlot: "5:30 PM – 8:00 PM",
-        fullTimingString: "Monday – Saturday | 10:30 AM – 2:00 PM & 5:30 PM – 8:00 PM",
+        days: "Monday – Friday",
+        eveningSlot: "3:00 PM – 5:00 PM",
+        fullTimingString: "Monday – Friday | 3:00 PM – 5:00 PM",
       },
-      phoneDesk: "+91XXXXXXXXXX",
-      phoneDeskDisplay: "+91 XXXXX XXXXX",
-      whatsappDesk: "91XXXXXXXXXX",
-      googleMapsUrl: "https://maps.google.com/?q=Dr+Himani+J+Bharti+Ophthalmologist+Indore",
+      phoneDesk: "+918448426233",
+      phoneDeskDisplay: "+91 84484 26233",
+      whatsappDesk: "918448426233",
+      googleMapsUrl: "https://maps.google.com/?q=Shri+Gurudev+Netra+Chikitsalaya+Devguradia+Indore+452016",
       note: "Prior appointment recommended for dilated retinal examinations and cataract biometry evaluations.",
-    },
-    {
-      id: "indore-scheme140-independent",
-      isPrimary: false,
-      statusBadge: "Upcoming Dedicated Clinic",
-      name: "Dr. Himani J Bharti Comprehensive Eye Clinic",
-      tagline: "Independent Practice Transitioning Soon",
-      locality: "Scheme 140, Indore",
-      fullAddress: "Scheme 140, Indore, Madhya Pradesh - 452016",
-      city: "Indore",
-      state: "Madhya Pradesh",
-      timings: {
-        days: "Upcoming Practice",
-        fullTimingString: "Announcing Soon • Advance Inquiries Welcome",
-      },
-      phoneDesk: "+91XXXXXXXXXX",
-      phoneDeskDisplay: "+91 XXXXX XXXXX",
-      whatsappDesk: "91XXXXXXXXXX",
-      googleMapsUrl: "https://maps.google.com/?q=Scheme+140+Indore",
-      note: "Designed with modern outpatient diagnostics, spacious counseling suites, and accessible ground-floor entry for senior citizens.",
     },
   ] as ClinicLocation[],
 
@@ -249,11 +228,11 @@ export const DOCTOR_CONFIG = {
     credentials: [
       {
         label: "Qualifications",
-        value: "MBBS, MS (Ophthalmology) — [Update Exact Degrees]",
+        value: "MBBS, MS (Ophthalmology)",
       },
       {
         label: "Registration Status",
-        value: "Registered Medical Practitioner — [MP Medical Council / NMC Reg. No.: XXXXX]",
+        value: "Registered Medical Practitioner — MP Medical Council / NMC Reg. No.: MP-14694",
       },
       {
         label: "Clinical Focus",
@@ -261,7 +240,7 @@ export const DOCTOR_CONFIG = {
       },
       {
         label: "Professional Memberships",
-        value: "[All India Ophthalmological Society (AIOS) / Madhya Pradesh State Ophthalmological Society]",
+        value: "All India Ophthalmological Society (AIOS) / Madhya Pradesh State Ophthalmological Society",
       },
       {
         label: "Languages Spoken",

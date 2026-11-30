@@ -1,8 +1,13 @@
 import React from 'react';
 import { DOCTOR_CONFIG } from '../config/doctorConfig';
+import doctorPortrait from '../assets/dr-himani-bharti.jpeg';
 import { MessageSquare, Calendar, ShieldCheck, MapPin, CheckCircle2, Heart } from 'lucide-react';
 
 export const Hero: React.FC = () => {
+  const primaryLocation =
+    DOCTOR_CONFIG.practiceLocations.find((loc) => loc.isPrimary) ??
+    DOCTOR_CONFIG.practiceLocations[0];
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-navy-50/60 via-white to-slate-50 py-16 md:py-24 border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -100,44 +105,49 @@ export const Hero: React.FC = () => {
                 {/* Portrait Representation / Clinical Identity */}
                 <div className="p-6 sm:p-8 text-center space-y-6">
                   
-                  {/* Stylized Doctor Medical Avatar / Geometric Emblem */}
-                  <div className="mx-auto w-32 h-32 rounded-full bg-gradient-to-tr from-navy-800 via-navy-700 to-teal-600 p-1 shadow-lg">
-                    <div className="w-full h-full rounded-full bg-white flex flex-col items-center justify-center text-navy-800">
-                      <span className="text-4xl">👩‍⚕️</span>
-                      <span className="text-[10px] font-bold text-teal-700 tracking-wider uppercase mt-1">Eye Specialist</span>
-                    </div>
+                  {/* Doctor Clinical Portrait */}
+                  <div className="mx-auto w-36 h-36 rounded-full bg-gradient-to-tr from-navy-800 via-navy-700 to-teal-600 p-1 shadow-lg">
+                    <img
+                      src={doctorPortrait}
+                      alt={`${DOCTOR_CONFIG.identity.fullName} — ${DOCTOR_CONFIG.identity.specialty} in Indore`}
+                      className="w-full h-full rounded-full object-cover object-top bg-white"
+                    />
                   </div>
 
                   {/* Title & Practice Information */}
                   <div className="space-y-1">
                     <h3 className="text-xl font-bold text-navy-900">
-                      Dr. Himani J Bharti
+                      {DOCTOR_CONFIG.identity.fullName}
                     </h3>
                     <p className="text-xs font-semibold text-slate-600">
-                      Ophthalmologist • Comprehensive Care
+                      {DOCTOR_CONFIG.identity.specialty} • Comprehensive Care
                     </p>
                     <p className="text-xs text-slate-500">
-                      Indore, Madhya Pradesh
+                      {DOCTOR_CONFIG.identity.cityOfPractice}
                     </p>
                   </div>
 
                   {/* Practice Quick Card */}
-                  <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/90 text-left space-y-2.5 text-xs">
-                    <div className="flex items-start space-x-2.5">
-                      <MapPin className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-bold text-slate-800">Consultation Location:</div>
-                        <div className="text-slate-600">[Host Clinic Name, Indore] • Scheme 140 / Vijay Nagar</div>
+                  {primaryLocation && (
+                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/90 text-left space-y-2.5 text-xs">
+                      <div className="flex items-start space-x-2.5">
+                        <MapPin className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-bold text-slate-800">Consultation Location:</div>
+                          <div className="text-slate-600">
+                            {primaryLocation.name} • {primaryLocation.locality}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-2.5 pt-1 border-t border-slate-200/60">
+                        <Calendar className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-bold text-slate-800">OPD Schedule:</div>
+                          <div className="text-slate-600">{primaryLocation.timings.fullTimingString}</div>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-start space-x-2.5 pt-1 border-t border-slate-200/60">
-                      <Calendar className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-bold text-slate-800">Visiting OPD Schedule:</div>
-                        <div className="text-slate-600">Mon – Sat | 10:30 AM – 2:00 PM & 5:30 PM – 8:00 PM</div>
-                      </div>
-                    </div>
-                  </div>
+                  )}
 
                   {/* WhatsApp Quick Link */}
                   <a

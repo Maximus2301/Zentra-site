@@ -17,12 +17,18 @@ export const ConsultationSchedule: React.FC = () => {
             Where to Consult in Indore
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Dr. Himani J Bharti conducts outpatient consultations and diagnostic evaluations across accessible medical centers in Indore. Prior appointments help minimize waiting time.
+            Dr. Himani J Bharti conducts outpatient consultations and diagnostic evaluations in Devguradia, Indore. Prior appointments help minimize waiting time.
           </p>
         </div>
 
         {/* Dynamic Location Cards */}
-        <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+        <div
+          className={`mt-14 grid gap-8 items-stretch ${
+            DOCTOR_CONFIG.practiceLocations.length === 1
+              ? 'grid-cols-1 max-w-2xl mx-auto'
+              : 'grid-cols-1 lg:grid-cols-2'
+          }`}
+        >
           {DOCTOR_CONFIG.practiceLocations.map((loc: ClinicLocation) => (
             <div
               key={loc.id}
