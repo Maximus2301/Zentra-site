@@ -7,9 +7,9 @@
 | :--- | :--- |
 | **Project** | **Personal_Brand** (Autonomous Brand Operating System & HITL Engine) |
 | **Date** | November 19, 2026 |
-| **Status** | 🟢 **Session Frozen & Memory Persisted** |
+| **Status** | 🟢 **Session Closed & Memory Persisted (Updated Dec 1, 2026)** |
 | **Target Audience** | Personal Brands (Tech Founders, Executives, Medical Leaders, Creators) |
-| **Live Doctor Site** | `https://zentraai.in/drhimanibharti/` (Dr. Himani J Bharti, NMC-compliant) |
+| **Live Doctor Site** | `https://drhimanijbharti.in/` (Dr. Himani J Bharti, NMC-compliant; `zentraai.in/drhimanibharti/` redirects here) |
 | **Lead Platform** | Instagram (Authority 4:5 Carousels, Status Cards, Kinetic 9:16 Reels) |
 | **Governance Mode** | **Human-on-the-Loop (HITL)** via Telegram Mobile One-Tap Approval Gate |
 | **Base Reusability** | Modular reuse of verified media & video engines from `instagram_adk` |
@@ -167,7 +167,7 @@ Personal_Brand/
 ### ⏭️ Remaining Before Paid Pilot on Cloud Run
 - [x] Replace ephemeral local SQLite + `tenants/` disk with persistent cloud backing (GCS persistent cloud memory `core/cloud_memory.py`).
 - [x] Implement direct Instagram Graph API / LinkedIn publishers inside `Personal_Brand/publishers/`.
-- [ ] Rename `@Vyantecbot` via `@BotFather` and redeploy Cloud Run (`./Personal_Brand/deploy_cloud_run.sh`).
+- [x] Rename/launch `@BrandCraftAIBot` via `@BotFather` and redeploy Cloud Run (`./Personal_Brand/deploy_cloud_run.sh`).
 
 ### 🌐 Direct Social Publishers (`Personal_Brand/publishers/`, Nov 30, 2026)
 - **Multi-Tenant Credentials (`publishers/credentials.py`)**: Isolated per-brand `credentials.json` (`0600` permissions, GCS-synced) with strict tenant isolation (`allow_env_fallback=False` for subscriber tenants) and masked token summaries.
@@ -190,3 +190,54 @@ Personal_Brand/
   - `/api/delete-webhook` & forged `/webhook/telegram`: `HTTP 403` verified live.
   - GCS state verified: `gs://personal-brand-memory-546102264289/state/data/brand_os.db` present.
   - Telegram Webhook (`@Vyantecbot`): `{"ok":true,"result":true,"description":"Webhook was set"}`.
+
+---
+
+## 🌐 Session 3 — Dr. Himani J Bharti Custom Domain (`drhimanijbharti.in`), Content & SEO/AEO Launch (Nov 30 – Dec 1, 2026)
+
+### ✅ Completed Milestones
+1. **Clinical Content & Portrait Integration**:
+   - Updated `Personal_Brand/drhimanibharti/src/config/doctorConfig.ts` with MP Medical Council Reg. No. **`MP-14694`**, phone/WhatsApp **`+91 84484 26233`**, official/referral email **`drhj.bharti@gmail.com`**, and active clinic **Shri Gurudev Netra Chikitsalaya, Devguradia, Indore, MP - 452016** (`Monday – Friday | 3:00 PM – 5:00 PM`); hid upcoming clinic details.
+   - Replaced emoji hero avatar with Dr. Himani J Bharti's portrait (`src/assets/dr-himani-bharti.jpeg`, `public/dr-himani-bharti.jpeg`).
+   - Replaced *Pediatric Eye Care & Myopia Control* with **Refraction & Prescription Glasses Check** across clinical focus, credentials, bilingual FAQs, and SEO metadata.
+   - Updated hero specialty heading to `Ophthalmologist • Glaucoma Specialist, Cataract Evaluation, Dry Eye & Computer Vision Syndrome, Comprehensive Eye Care`.
+2. **Technical SEO & AEO Overhaul**:
+   - Implemented Vite SSR pre-rendering (`src/entry-server.tsx`, `scripts/prerender.mjs`, `hydrateRoot` in `src/main.tsx`) producing `2,215` visible pre-rendered words in `dist/index.html`, with all 6 clinical protocols and all 6 bilingual FAQs mounted in the DOM.
+   - Generated `1200×630` OpenGraph card (`public/og-preview.jpg`), added `robots.txt` + `sitemap.xml`, fixed heading hierarchy (`Hero.tsx`, `AboutSection.tsx`, `ReferringPhysicians.tsx`, `Footer.tsx`), and embedded Schema.org `@graph` (`WebPage`, `MedicalClinic` with `OpeningHoursSpecification` & `GeoCoordinates`, `Physician`, `FAQPage`).
+3. **Custom Domain Hosting (`drhimanijbharti.in`), Redirects & Google Search Console**:
+   - Created dedicated GitHub Pages repository [`Maximus2301/drhimanijbharti`](https://github.com/Maximus2301/drhimanijbharti) (`main:/`, `CNAME` = `drhimanijbharti.in`, HTTPS enforced).
+   - Configured `https://zentraai.in/drhimanibharti/` as a `noindex` redirect to `https://drhimanijbharti.in/`.
+   - Deployed `googleae7b59d280d8ec48.html` and verified **`https://drhimanijbharti.in/`** in Google Search Console.
+   - Wired verified **Google Business Profile** (`https://share.google/Adu9S76dVK0sVItv0`) and **Google Maps** (`https://maps.app.goo.gl/v4DqAK1rjbWD8ELF8`, `22.685874, 75.9233088`).
+- Detailed standalone session & architecture log: [`Personal_Brand/drhimanibharti/SESSION_LOG.md`](file:///home/maximus/projects/llm-lab/Personal_Brand/drhimanibharti/SESSION_LOG.md).
+
+---
+
+## 🚀 Session 3 — Publishers, `@BrandCraftAIBot` Launch, Zero-Jargon Onboarding, Tiered Monetization & `brandcraft.zentraai.in` (Nov 30 – Dec 1, 2026)
+
+### 1. Direct Instagram & LinkedIn Publishers + `main` Branch Merge
+- Built [`Personal_Brand/publishers/`](file:///home/maximus/projects/llm-lab/Personal_Brand/publishers):
+  - `credentials.py`: Isolated per-tenant/per-brand `credentials.json` (`0600`, GCS-synced) with strict tenant isolation (`allow_env_fallback=False` for subscribers).
+  - `media_host.py` & `/media/signed`: HMAC-SHA256 time-limited URLs served from Cloud Run (`PUBLIC_BASE_URL` auto-configured in `deploy_cloud_run.sh`).
+  - `instagram_publisher.py`: Graph API v21.0 single images, 2–10 slide carousels, 9:16 Reels, container polling, permalink fetch, and optional pinned comment.
+  - `linkedin_publisher.py`: Direct binary uploads (single image, native swipeable PDF Document Carousels via Pillow, multi-image, chunked Reel video) + `/v2/userinfo` `author_urn` auto-resolution.
+  - `dispatcher.py`: Unified publishing + queue `PostStatus.PUBLISHED` updates, wired into `/connect`, post-approval 1-tap buttons, and CLI `--publish` / `--dry-run`.
+- Fast-forward merged `feat/personal-brand-engine` into `main` (`9ff6ba6..f3beb86`).
+
+### 2. SEO/AEO Bot Launch (`@BrandCraftAIBot`) & Zero-Jargon Onboarding
+- Claimed and wired `@BrandCraftAIBot` (`TELEGRAM_BOT_TOKEN` updated in `.env`, webhook verified on Cloud Run).
+- Rebuilt onboarding in [`hitl/onboarding_bot.py`](file:///home/maximus/projects/llm-lab/Personal_Brand/hitl/onboarding_bot.py) for non-technical users:
+  - 1-tap welcome gate (`[🎁 Start 7-Day Free Trial (Instant)]`, `[⭐ Subscribe Now (Telegram Stars)]`, `[🔑 I Have an Invite Code]`, `[❓ How It Works (10s)]`).
+  - Pipe-free 5-step 45-second setup with Telegram name 1-tap fill, Skip buttons, 1-sentence/voice-note `_auto_build_brand_blueprint()` (auto-generates Niche, Audience, Tagline, Bio, 3 Pillars), and 1-tap Goal & Voice Vibe buttons.
+
+### 3. Tiered Monetization, Telegram Stars (`XTR`), Deep Links & Billing Webhooks
+- Defined `PLAN_CATALOG` in [`core/tenant_store.py`](file:///home/maximus/projects/llm-lab/Personal_Brand/core/tenant_store.py):
+  - `trial` (7 days, 1 brand, 3 posts/day — enforced once per user via `trial_used` DB migration), `creator` (1 brand, 5/day — ₹499 / $12 / 850 Stars), `pro` (3 brands, 15/day — ₹1,299 / $24 / 1,699 Stars), `agency` (10 brands, 40/day — ₹3,999 / $59 / 3,999 Stars).
+- Added `/plan` command, `/gen_key [plan] [days]`, `?start=trial|plan_*|<KEY>` deep-links, `PreCheckoutQueryHandler` + `SuccessfulPayment` (`XTR` Telegram Stars), `POST /api/billing/issue-key`, and `POST /api/billing/razorpay-webhook` in [`webhook_server.py`](file:///home/maximus/projects/llm-lab/Personal_Brand/webhook_server.py).
+- **Verified**: `python -m unittest discover -s Personal_Brand/tests -v` — **16/16 tests passing** (`test_publishers.py`, `test_onboarding.py`, `test_billing_and_tiers.py`).
+- **Live Cloud Run Deploy**: Revision `personal-brand-agent-00008-qhx` deployed (`min-instances=0`), `/health` `200 OK`, `/brandcraft/` `200 OK`.
+
+### 4. BrandCraft AI Website (`zentraai.in/brandcraft/` + `brandcraft.zentraai.in`)
+- Created [`brandcraft/index.html`](file:///home/maximus/projects/llm-lab/brandcraft/index.html) (INR / USD / Telegram Stars toggle, deep-links, `SoftwareApplication` + `FAQPage` JSON-LD) and linked it from root [`index.html`](file:///home/maximus/projects/llm-lab/index.html).
+- Provisioned dedicated GitHub Pages repo **`https://github.com/Maximus2301/brandcraft-site`** (`brandcraft.zentraai.in`, `CNAME` + `.nojekyll` + `robots.txt` + `sitemap.xml`).
+- Namecheap `CNAME` (`brandcraft` $\rightarrow$ `maximus2301.github.io.`) verified propagating on `@8.8.8.8` (`185.199.108–111.153`); awaiting GitHub Pages negative DNS cache expiry to trigger HTTPS cert & **Enforce HTTPS**.

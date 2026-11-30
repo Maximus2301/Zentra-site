@@ -84,21 +84,24 @@ Do NOT collapse the brand to a single product. Always maintain the multi-product
   - `python3 instagram_adk/test_server_api.py`
   - `.venv/bin/adk web --port 8000 instagram_adk`
 
-## Personal Brand Engine (HITL Edition)
+## Personal Brand Engine (HITL Edition) — BrandCraft AI
 - **Directory**: `Personal_Brand/`
 - **Session Memory**: `Personal_Brand/SESSION_LOG.md`
-- **Live Serverless Endpoint**: `https://personal-brand-agent-xl4fkzyaha-el.a.run.app` (Revision `personal-brand-agent-00002-9tp`, `v2.0.0`, Google Cloud Run in `asia-south1`, `min-instances=0`, `max-instances=1`, $0.00 idle cost)
+- **Live Serverless Endpoint**: `https://personal-brand-agent-xl4fkzyaha-el.a.run.app` (Revision `personal-brand-agent-00008-qhx`, `v2.0.0`, Google Cloud Run in `asia-south1`, `min-instances=0`, `max-instances=1`, $0.00 idle cost)
 - **Persistent Cloud Memory**: `gs://personal-brand-memory-546102264289` (`core/cloud_memory.py` syncing SQLite `data/brand_os.db`, `tenants/`, avatars, queues & outputs across restarts)
-- **Telegram Bot**: `@Vyantecbot` (Webhook connected to Cloud Run; SEO rename planned e.g. `@BrandCraftIGBot`)
-- **Core Strategy**: Multi-tenant, multi-brand Instagram Personal Brand Studio ($0 media generation) with SEO + AEO + Meta Reach optimization and Human-on-the-Loop Telegram review.
-- **Key Formats**: Status / Quote Cards (4:5), Static Single-Image Posts (graphic layouts + photo overlay), 5–7 Slide Authority Carousels (4:5), Kinetic 9:16 Reels (`edge-tts` + FFmpeg `zoompan` MP4 + `teleprompter.txt`).
-- **Architecture**: Zero-cost Gemini + Groq (`openai/gpt-oss-120b` / `qwen/qwen3.8-27b`) failover (`core/llm_client.py`), search & Bio SEO (`core/search_intel.py`), 5-axis Critic (`core/critic.py`), Q&A advisor (`/ask`), SQLite + per-tenant brand isolation (`core/tenant_store.py`, `/brands`, `/register`, `/activate`, `/gen_key`), direct Instagram Graph API & LinkedIn REST Posts API publishers (`publishers/`, `/connect`, `/media/signed`), and hardened FastAPI webhook (`webhook_server.py`).
+- **Telegram Bot**: `@BrandCraftAIBot` (Webhook live on Cloud Run; supports `?start=trial`, `?start=plan_*`, and `?start=<KEY>` deep-links)
+- **Landing Pages**: `https://zentraai.in/brandcraft/` (`brandcraft/index.html`, linked from `index.html`) + dedicated GitHub Pages repo `https://github.com/Maximus2301/brandcraft-site` (`CNAME` = `brandcraft.zentraai.in`)
+- **Core Strategy**: Multi-tenant, multi-brand Instagram & LinkedIn Personal Brand Studio ($0 media generation) with zero-jargon 45s onboarding, SEO + AEO + Meta Reach optimization, and Human-on-the-Loop Telegram review.
+- **Key Formats**: Status / Quote Cards (4:5), Static Single-Image Posts (graphic layouts + photo overlay), 5–7 Slide Authority Carousels (4:5 + LinkedIn PDF Document), Kinetic 9:16 Reels (`edge-tts` + FFmpeg `zoompan` MP4 + `teleprompter.txt`).
+- **Monetization & Architecture**: Tiered `PLAN_CATALOG` (`trial` 7d 1-time, `creator`, `pro`, `agency`), Telegram Stars (`XTR`) native invoicing (`/plan`), Razorpay/billing webhooks (`/api/billing/razorpay-webhook`, `/api/billing/issue-key`), zero-cost Gemini + Groq failover (`core/llm_client.py`), search & Bio SEO (`core/search_intel.py`), 5-axis Critic (`core/critic.py`), Q&A advisor (`/ask`), SQLite + per-tenant isolation (`core/tenant_store.py`, `/brands`, `/register`, `/activate`, `/gen_key`), direct Instagram Graph API & LinkedIn REST Posts API publishers (`publishers/`, `/connect`, `/media/signed`), and hardened FastAPI webhook (`webhook_server.py`).
 
 ## Dr. Himani J Bharti — Clinical Authority Website & Personal Brand OS
 - **Source Directory**: `Personal_Brand/drhimanibharti/`
-- **Dedicated Hosting Repo**: `https://github.com/Maximus2301/drhimanijbharti` (GitHub Pages root `/`, `CNAME` = `drhimanijbharti.in`)
+- **Session Log**: `Personal_Brand/drhimanibharti/SESSION_LOG.md`
+- **Notion Page ID**: `42800b72-932a-81a7-ab1d-c8ea52a3102b` (Parent: `35400b72-932a-8037-9e19-c675c6fdf8c2`)
+- **Dedicated Hosting Repo**: `https://github.com/Maximus2301/drhimanijbharti` (GitHub Pages root `/`, `CNAME` = `drhimanijbharti.in`, HTTPS enforced)
 - **Primary Domain**: `https://drhimanijbharti.in/` (previous path `https://zentraai.in/drhimanibharti/` redirects here)
-- **Entity**: Dr. Himani J Bharti (Ophthalmologist, MP Medical Council Reg. No. `MP-14694`, Shri Gurudev Netra Chikitsalaya, Devguradia, Indore, MP)
+- **Entity**: Dr. Himani J Bharti (Ophthalmologist, MP Medical Council Reg. No. `MP-14694`, Shri Gurudev Netra Chikitsalaya, Devguradia, Indore, MP; `22.685874, 75.9233088`)
 - **Architecture**:
   - React 18 + Vite 6 + TypeScript + Tailwind CSS Single-Page Application.
   - Centralized single-source-of-truth configuration: `src/config/doctorConfig.ts`.
