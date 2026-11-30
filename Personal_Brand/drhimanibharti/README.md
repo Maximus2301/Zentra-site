@@ -69,15 +69,15 @@ npm run dev
 # Server starts at http://localhost:3000
 ```
 
-### 2. Build for Production
+### 2. Build for Production (with SSR Pre-Rendering)
 ```bash
 npm run build
-# Compiles into optimized static files in ./dist
+# Runs TypeScript check, Vite client build, SSR bundle, and scripts/prerender.mjs -> ./dist
 ```
 
-### 3. Deploy to Hosting (Namecheap / cPanel / GitHub Pages / Vercel)
-- The entire application compiles to static HTML/CSS/JS in `Personal_Brand/drhimanibharti/dist/`.
-- Upload the contents of `dist/` directly to your public web directory (e.g. `public_html` on Namecheap cPanel) or deploy via Vercel / Cloudflare Pages.
+### 3. Live Hosting (`drhimanijbharti.in`)
+- Hosted from the dedicated GitHub Pages repository [`Maximus2301/drhimanijbharti`](https://github.com/Maximus2301/drhimanijbharti) (`main` branch root `/`, `CNAME` = `drhimanijbharti.in`, HTTPS enforced).
+- Legacy URL `https://zentraai.in/drhimanibharti/` serves a `noindex` redirect to `https://drhimanijbharti.in/`.
 
 ---
 
@@ -92,7 +92,7 @@ Open [`src/config/doctorConfig.ts`](file:///home/maximus/projects/llm-lab/Person
 | **WhatsApp Desk Number** | `communication.whatsappDeskNumber` |
 | **Visiting OPD Timings** | `practiceLocations[0].timings` |
 | **Host Clinic Address** | `practiceLocations[0].fullAddress` |
-| **Upcoming Scheme 140 Address** | `practiceLocations[1].fullAddress` |
+| **Upcoming Scheme 140 Address** | `practiceLocations[1].fullAddress` *(currently hidden)* |
 | **YouTube Educational Videos** | `educationalVideos` |
 | **Patient FAQs (English/Hinglish)**| `faqs` |
 
