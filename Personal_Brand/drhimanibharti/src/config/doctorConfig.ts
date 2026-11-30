@@ -211,7 +211,7 @@ export const DOCTOR_CONFIG = {
       phoneDesk: "+918448426233",
       phoneDeskDisplay: "+91 84484 26233",
       whatsappDesk: "918448426233",
-      googleMapsUrl: "https://share.google/Adu9S76dVK0sVItv0",
+      googleMapsUrl: "https://maps.app.goo.gl/v4DqAK1rjbWD8ELF8",
       note: "Prior appointment recommended for dilated retinal examinations and cataract biometry evaluations.",
     },
   ] as ClinicLocation[],
